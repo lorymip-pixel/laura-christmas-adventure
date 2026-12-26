@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#172b35">
+  <title>La consegna dei due regali — A Laura Adventure</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>POLAR EXPRESSIONS</span></div>
+      <div class="chapter" id="chapterLabel">CAPITOLO 1 · IL LABORATORIO</div>
+    </header>
+
+    <section class="game-frame">
+      <div class="game-heading">
+        <div>
+          <div class="eyebrow">A CHRISTMAS ADVENTURE</div>
+          <h1>La consegna dei<br><em>due regali</em></h1>
+        </div>
+        <div class="pixel-stamp">N°<br>025</div>
+      </div>
+
+      <div class="screen-wrap">
+        <canvas id="game" width="640" height="400" aria-label="Mappa del gioco"></canvas>
+        <div class="screen-hint" id="screenHint">Muoviti con le frecce e parla con gli elfi</div>
+      </div>
+
+      <div class="hud">
+        <div class="hud-location"><span class="pin">◆</span><span id="locationName">Laboratorio di Babbo Natale</span></div>
+        <div class="hud-actions">
+          <button id="journalBtn" class="small-btn">DIARIO</button>
+          <button id="bagBtn" class="small-btn">ZAINO <span id="itemCount">0</span></button>
+        </div>
+      </div>
+
+      <div class="dialogue" id="dialogue" hidden>
+        <div class="speaker-row"><span class="speaker-icon" id="speakerIcon">✦</span><strong id="speakerName">Elfo</strong><span class="dialogue-count" id="dialogueCount"></span></div>
+        <p id="dialogueText"></p>
+        <div class="dialogue-options" id="dialogueOptions"></div>
+        <button id="nextDialogue" class="continue-btn">CONTINUA <span>▶</span></button>
+      </div>
+
+      <div class="bottom-controls">
+        <div class="dpad" aria-label="Comandi di movimento">
+          <button data-dir="up" class="up">▲</button>
+          <button data-dir="left" class="left">◀</button>
+          <button data-dir="down" class="down">▼</button>
+          <button data-dir="right" class="right">▶</button>
+        </div>
+        <div class="control-help">ESPLORA · OSSERVA · PARLA<br><span>Avvicinati ai personaggi e premi AZIONE</span></div>
+        <button id="actionBtn" class="action-btn"><span>A</span><small>AZIONE</small></button>
+      </div>
+    </section>
+
+    <footer>FATTO CON UN PO' DI MAGIA, PER LAURA <span>♥</span></footer>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <button class="close-modal" id="closeModal" aria-label="Chiudi">×</button>
+      <div class="modal-kicker" id="modalKicker">IL TUO ZAINO</div>
+      <h2 id="modalTitle">Oggetti raccolti</h2>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
