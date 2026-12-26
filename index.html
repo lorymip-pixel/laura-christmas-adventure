@@ -1,107 +1,29 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#18253d">
-  <title>La consegna dei due regali — A Laura Adventure</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a31">
+<title>La consegna dei due regali · Laura</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/phaser@3.80.1/dist/phaser.min.js'"></script>
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-star">✦</span><span>POLAR EXPRESSIONS</span></div>
-      <div class="top-status"><span class="status-dot"></span> AVVENTURA NATALIZIA · 16-BIT</div>
-    </header>
-
-    <section class="game-card">
-      <div class="game-title-row">
-        <div>
-          <div class="eyebrow">UNA PICCOLA AVVENTURA PER LAURA</div>
-          <h1>La consegna dei <em>due regali</em></h1>
-        </div>
-        <div class="date-stamp"><span>POLO NORD</span><strong>24 DIC</strong><small>NOTTE</small></div>
-      </div>
-
-      <section class="play-area" aria-label="Schermata di gioco">
-        <div class="scene-topline">
-          <span id="sceneName">Officina di Babbo Natale</span>
-          <span id="chapterName">CAPITOLO 1 · L'INCARICO</span>
-        </div>
-        <div class="canvas-shell">
-          <canvas id="game" width="640" height="400" aria-label="Mappa esplorabile del gioco"></canvas>
-          <div class="interact-tip" id="interactTip">Avvicinati a un personaggio e premi AZIONE</div>
-          <div class="quest-chip" id="questChip"><span>✦</span> <b>La doppia consegna</b></div>
-        </div>
-        <div class="game-toolbar">
-          <div class="location-line"><span class="location-pin">◆</span><strong id="locationLabel">Officina di Babbo Natale</strong><span class="weather">❄ Neve leggera</span></div>
-          <div class="toolbar-actions">
-            <button id="journalBtn" class="toolbar-btn">▤ <span>DIARIO</span></button>
-            <button id="inventoryBtn" class="toolbar-btn">▣ <span>ZAINO</span><b id="itemCount">0</b></button>
-            <button id="mapBtn" class="toolbar-btn">⌖ <span>MAPPA</span></button>
-          </div>
-        </div>
-      </section>
-
-      <section class="dialogue-panel" id="dialoguePanel" hidden>
-        <div class="dialogue-header"><div class="portrait-icon" id="portraitIcon">✦</div><div><div class="dialogue-kicker">STA PARLANDO</div><strong id="speakerName">Babbo Natale</strong></div><div class="dialogue-progress" id="dialogueProgress">1/2</div></div>
-        <p id="dialogueText"></p>
-        <div id="dialogueChoices" class="dialogue-choices"></div>
-        <button id="continueBtn" class="continue-btn">CONTINUA <span>▶</span></button>
-      </section>
-
-      <section class="controls-row">
-        <div class="dpad" aria-label="Comandi direzionali">
-          <button data-dir="up" class="up">▲</button>
-          <button data-dir="left" class="left">◀</button>
-          <button data-dir="down" class="down">▼</button>
-          <button data-dir="right" class="right">▶</button>
-        </div>
-        <div class="control-note"><strong>ESPLORA IL POLO NORD</strong><span>Cammina · parla · esamina · raccogli</span><small>Desktop: WASD / frecce + SPAZIO</small></div>
-        <button id="actionBtn" class="action-btn"><b>A</b><span>AZIONE</span></button>
-      </section>
-    </section>
-    <footer>CREATO CON MAGIA NATALIZIA, PER LAURA <span>♥</span></footer>
-  </main>
-
-  <section class="intro-overlay" id="introOverlay">
-    <div class="intro-card">
-      <img src="assets/cover.png" alt="Illustrazione pixel art del villaggio innevato del Polo Nord">
-      <div class="intro-copy">
-        <div class="eyebrow">POLAR EXPRESSIONS PRESENTA</div>
-        <h2>La consegna dei<br><em>due regali</em></h2>
-        <p>Un piccolo elfo, una spedizione misteriosa e una missione speciale per Laura.</p>
-        <button id="startBtn" class="start-btn">INIZIA L'AVVENTURA <span>▶</span></button>
-        <small>Consigliato a schermo intero · Audio non necessario</small>
-      </div>
+<main class="wrap">
+  <header class="mast"><span>✦ POLAR EXPRESSIONS</span><span>UNA STORIA DI NATALE PER LAURA</span></header>
+  <section class="game-shell">
+    <div class="game-head"><div><small>AVVENTURA RPG · POLO NORD</small><h1>La consegna dei <i>due regali</i></h1></div><div class="date">24 DIC<br><b>NOTTE</b></div></div>
+    <div id="game-root">
+      <div id="phaser"></div>
+      <div class="location-hud" id="sceneName">Officina di Babbo Natale</div>
+      <div class="quest-hud"><b>✦ LA DOPPIA CONSEGNA</b><div id="questText">Parla con Babbo Natale</div></div>
+      <div class="top-actions"><button data-panel="inventory">ZAINO</button><button data-panel="journal">DIARIO</button><button data-panel="map">MAPPA</button></div>
+      <div id="dialogue" class="dialogue" hidden><div class="portrait" id="portrait">✦</div><div class="dialogue-body"><div class="speaker" id="speaker">Babbo Natale</div><p id="line"></p><div id="choices" class="choices"></div><button id="advance">CONTINUA ▸</button></div></div>
+      <div id="panel" class="panel" hidden><button id="panelClose" class="panel-close">×</button><small id="panelKicker">INVENTARIO</small><h2 id="panelTitle">Oggetti raccolti</h2><div id="panelContent"></div></div>
+      <div id="toast" class="toast" hidden></div>
+      <div class="mobile-controls"><div class="pad"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div><button id="interact">A<br><small>AZIONE</small></button></div>
+      <div class="screen-foot"><span>FRECCE / WASD · SPAZIO PER INTERAGIRE</span><span>TOCCA I PERSONAGGI PER PARLARE</span></div>
     </div>
+    <footer>FATTO CON MAGIA NATALIZIA, PER LAURA ♥</footer>
   </section>
-
-  <div class="modal-backdrop" id="modal" hidden>
-    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="closeModal" aria-label="Chiudi">×</button>
-      <div class="modal-kicker" id="modalKicker">IL TUO ZAINO</div>
-      <h2 id="modalTitle">Oggetti raccolti</h2>
-      <div id="modalContent"></div>
-    </section>
-  </div>
-
-  <section class="final-overlay" id="finalOverlay" hidden>
-    <div class="final-card">
-      <div class="final-snow">✦ ❄ ✦</div>
-      <div class="final-kicker">MISSIONE COMPLETATA · 1/2</div>
-      <h2>Una consegna<br><em>speciale per Laura!</em></h2>
-      <div class="ticket-art">
-        <div class="ticket-label">ADMIT TWO · CHRISTMAS GIFT</div>
-        <div class="ticket-name">TONY<span>2</span>MILLY</div>
-        <div class="ticket-bottom"><span>2 BIGLIETTI</span><span>LIVE MUSIC</span></div>
-      </div>
-      <p class="final-message">Due biglietti per il concerto di <strong>Tony2Milly</strong> sono finalmente nelle tue mani! 🎶</p>
-      <div class="second-gift"><span class="gift-icon">🏂</span><div><strong>E il secondo regalo?</strong><p>La tua nuova maschera da snowboard è al sicuro. La renna ha confermato la spedizione: è ancora in viaggio e arriverà prestissimo!</p></div></div>
-      <p class="signoff">Buon Natale, Laura. ❤️<br><small>L'elfo (e Polpetta) ti mandano un abbraccio.</small></p>
-      <button id="finishBtn" class="start-btn">TORNA AL VILLAGGIO</button>
-    </div>
-  </section>
-  <script src="game.js"></script>
-</body>
-</html>
+</main>
+<script src="js/game.js"></script>
+</body></html>
