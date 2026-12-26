@@ -30,14 +30,14 @@ function at(x,y){const p=T.getPlayer();p.setPosition(x,y)}
 function finish(){let guard=0;while(!get('dialogue').hidden&&guard++<20)get('advance').click();if(guard>=20)throw new Error('dialogue loop')}
 function talkAt(x,y){at(x,y);T.interact();finish()}
 assert(T.S.area==='workshop','inizio in officina');
-talkAt(285,260);assert(T.S.flags.santa,'briefing Santa attivato');
+talkAt(350,260);assert(T.S.flags.santa,'briefing Santa attivato');
 // workshop -> village exit
 T.transition('village',T.maps.village.spawn);assert(T.S.area==='village','uscita officina verso villaggio');
 talkAt(410,225);assert(T.S.flags.cookie,'Fornaria consegna biscotto');
 talkAt(500,210);assert(!T.S.flags.key,'Polpetta non accetta il biscotto non selezionato');T.selectItem('cookie');talkAt(500,210);assert(T.S.flags.key,'Polpetta scambia biscotto per chiave');assert(T.S.inventory.some(x=>x.id==='key'),'chiave presente nello zaino');
 // village -> workshop
 T.transition('workshop',T.maps.workshop.spawn);assert(T.S.area==='workshop','rientro in officina');
-talkAt(520,250);assert(!T.S.flags.ledger,'armadietto richiede l’uso della chiave selezionata');T.selectItem('key');talkAt(520,250);assert(T.S.flags.ledger,'armadietto interagibile e registro recuperato');
+talkAt(275,244);assert(!T.S.flags.ledger,'armadietto richiede l’uso della chiave selezionata');T.selectItem('key');talkAt(275,244);assert(T.S.flags.ledger,'armadietto interagibile e registro recuperato');
 // workshop -> village
 T.transition('village',T.maps.village.spawn);assert(T.S.area==='village','ritorno al villaggio');
 talkAt(180,195);assert(!T.S.flags.postman,'Piuma richiede che gli venga mostrato il registro');T.selectItem('ledger');talkAt(180,195);assert(T.S.flags.postman,'Piuma conferma la deviazione');
@@ -54,6 +54,6 @@ T.transition('village',T.maps.village.spawn);assert(T.S.area==='village','ritorn
 talkAt(545,185);assert(T.S.flags.final,'Laura riceve il primo regalo');assert(T.S.inventory.some(x=>x.id==='tickets'),'biglietti registrati nell’inventario');assert(T.S.flags.final===true,'flag finale coerente');
 assert(T.S.journal.some(x=>x.includes('Laura ha ricevuto')),'diario registra la consegna finale');
 T.showPanel('inventory');assert(get('panel').hidden===false,'pannello inventario si apre dentro il gioco');assert(get('panelContent').children.length===T.S.inventory.length,'inventario renderizza tutti gli oggetti');T.closePanel();get('panelContent').children=[];T.showPanel('journal');assert(get('panelContent').children.length===T.S.journal.length,'diario renderizza tutti gli indizi');T.closePanel();
-T.transition('workshop',T.maps.workshop.spawn);assert(T.checkExitTransition(30,260)===true&&T.S.area==='village','uscita officina realmente attiva la transizione');assert(T.checkExitTransition(620,200)===true&&T.S.area==='forest','uscita villaggio realmente attiva la pineta');assert(T.checkExitTransition(620,215)===true&&T.S.area==='mountain','uscita pineta realmente attiva il deposito');assert(T.checkExitTransition(10,200)===true&&T.S.area==='forest','uscita deposito realmente riporta alla pineta');assert(T.checkExitTransition(10,215)===true&&T.S.area==='village','uscita pineta realmente riporta al villaggio');
+T.transition('workshop',T.maps.workshop.spawn);assert(T.checkExitTransition(20,315)===true&&T.S.area==='village','uscita officina realmente attiva la transizione');assert(T.checkExitTransition(620,200)===true&&T.S.area==='forest','uscita villaggio realmente attiva la pineta');assert(T.checkExitTransition(620,215)===true&&T.S.area==='mountain','uscita pineta realmente attiva il deposito');assert(T.checkExitTransition(10,200)===true&&T.S.area==='forest','uscita deposito realmente riporta alla pineta');assert(T.checkExitTransition(10,215)===true&&T.S.area==='village','uscita pineta realmente riporta al villaggio');
 console.log(log.join('\n'));
 console.log('RESULT: all core progression tests passed');

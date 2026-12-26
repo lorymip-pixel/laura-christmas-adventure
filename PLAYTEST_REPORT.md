@@ -1,38 +1,26 @@
-# Playtest report — La consegna dei due regali
+# QA / revisione della prima stanza — La consegna dei due regali
 
-## Esito del test logico
+## Difetti segnalati e interventi
 
-La progressione completa è stata eseguita con un harness Node.js che simula le API minime di Phaser e il DOM. **Tutte le 33 asserzioni del test sono passate.** Il test copre:
+- Sostituito lo sfondo precedente dell'officina: rimossi il finto camino/quadro sovrapposto alla libreria, il lucchetto fluttuante e i segni bianchi presenti nella vecchia immagine.
+- Nuovo fondale pixel art: officina in legno, scaffali, banco da lavoro, regali, finestra innevata, camino in muratura, tappeto e ingresso laterale.
+- Ridisegnata la disposizione di Santa, Nocciolo, giocatore e punto di interazione del cassetto del registro.
+- Rimossi i marker emoji sospesi sopra gli oggetti. Gli oggetti sono hotspot invisibili collegati a elementi coerenti dello scenario; l'interazione avviene a distanza ravvicinata.
+- Ricostruite le collisioni dell'officina intorno agli ingombri visibili, lasciando libero il corridoio verso la porta a sinistra.
+- Ridotte e riallineate le hitbox di piedi del giocatore e degli NPC per evitare collisioni basate sull'intero rettangolo dello sprite.
 
-- briefing iniziale con Babbo Natale;
-- Settimana dei Biscotti e acquisizione del biscotto;
-- uso esplicito del biscotto su Polpetta;
-- recupero e uso della chiave sull'armadietto;
-- acquisizione del registro e uso sul postino;
-- raccolta del campanellino e uso su Brina;
-- verifica del pacco al deposito;
-- ritorno al villaggio e consegna dei biglietti a Laura;
-- registrazione del regalo nell'inventario e del riepilogo nel diario;
-- apertura dei pannelli inventario/diario;
-- attivazione di tutte le transizioni tra le mappe.
+## Verifiche eseguite
 
-Esecuzione: `node tests/playtest.cjs`.
-
-## Esito dei controlli grafici statici
-
-- 4 sfondi di mappa presenti, ciascuno 640×400.
-- 4 spritesheet animati presenti, ciascuno 12 frame da 64×72.
-- Sprite separato di Babbo Natale presente, 64×72 con trasparenza.
-- Tutti i frame dei quattro spritesheet contengono pixel visibili e rientrano nella propria cella.
-
-Esecuzione: `python tests/assets_check.py`.
-
-## Verifica di raggiungibilità
-
-È stato eseguito un controllo BFS su griglia a 5 px, con gli ingombri delle collisioni espansi per le dimensioni approssimative del collider del giocatore. In tutte e quattro le mappe risultano raggiungibili dal punto di spawn: ogni NPC, ogni oggetto interattivo e ogni uscita.
+- `node --check js/game.js`: superato.
+- `tests/assets_check.py`: superato; 4 fondali 640x400, 4 spritesheet 768x72 e sprite di Babbo Natale 64x72 presenti e non vuoti.
+- `tests/playtest.cjs`: superato; 33 controlli logici sulla progressione completa, inventario, diario, oggetti e transizioni.
+- `tests/workshop_geometry.py`: superato; percorsi liberi verificati dal punto di partenza a Santa, Nocciolo, cassetto e uscita, considerando una hitbox approssimata del giocatore.
+- Anteprima composita generata con il nuovo fondale e gli sprite collocati nelle nuove posizioni: `../laura_workshop_fixed_preview.png`.
 
 ## Limiti del test
 
-Non è stato possibile completare un playtest grafico end-to-end con Phaser reale in questo ambiente: la rete non risolve il CDN jsDelivr usato per caricare Phaser e il browser headless locale blocca la navigazione. Il test logico usa quindi un mock di Phaser e non può certificare il rendering effettivo, le animazioni GPU o la risposta al tocco su un iPhone fisico.
+La verifica delle collisioni è un controllo geometrico sui rettangoli dichiarati nel codice, non una simulazione frame-by-frame del motore Arcade Physics. Il test di progressione usa uno stub Phaser per esercitare la logica di gioco. Non è stato possibile completare un test browser reale con Phaser caricato dal CDN in questo ambiente; perciò animazioni GPU, input touch su iOS e collisioni effettive nel runtime vanno ancora verificati dopo la pubblicazione su GitHub Pages.
 
-Prima di inviare il link a Laura è consigliato un controllo finale su GitHub Pages da Safari iOS, soprattutto per verificare il caricamento del CDN e la sensibilità dei controlli touch.
+## Risultato
+
+La prima stanza ha ora un fondale sostitutivo, una disposizione coerente e un corridoio d'uscita geometricamente raggiungibile. Questa revisione risolve i difetti visivi più evidenti mostrati nello screenshot, ma non costituisce una certificazione completa del runtime su dispositivo mobile.
