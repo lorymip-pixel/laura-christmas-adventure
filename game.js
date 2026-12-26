@@ -1,145 +1,303 @@
 (() => {
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=false;
-const TILE=32, COLS=20, ROWS=12;
-const $=id=>document.getElementById(id);
-const state={x:9,y:8,dir:'up',area:'workshop',inventory:[],flags:{talkedSanta:false,gotKey:false,openedCabinet:false,gotLedger:false,talkedPostman:false,gotClue:false,helpedCat:false,foundParcel:false,delivered:false},journal:['Babbo Natale mi ha affidato una missione: consegnare due regali a Laura.'],dialogue:null,step:0};
-const maps={
- workshop:{name:'Laboratorio di Babbo Natale',chapter:'CAPITOLO 1 · IL LABORATORIO',tiles:[
-"####################","#gggggggggggggggggg#","#g..w....w.....w..g#","#g..w....w.....w..g#","#g................g#","#g..t......c......g#","#g................g#","#g..w.........w...g#","#g..w....p....w...g#","#g................g#","#gggggggggggggggggg#","####################"],npcs:[{id:'santa',x:5,y:5,name:'Babbo Natale',icon:'🎅'},{id:'keeper',x:14,y:5,name:'Nocciolo, il magazziniere',icon:'🧝'},{id:'polpetta',x:10,y:8,name:'Polpetta',icon:'🐈'}]},
- village:{name:'Villaggio degli elfi',chapter:'CAPITOLO 2 · VOCI DAL VILLAGGIO',tiles:[
-"####################","#gggggggggggggggggg#","#g..w....w....w...g#","#g..w....w....w...g#","#g................g#","#g...p............g#","#g................g#","#g.....w.....w....g#","#g.....w.....w....g#","#g................g#","#gggggggggggggggggg#","####################"],npcs:[{id:'postman',x:14,y:5,name:'Piuma, il postino',icon:'📮'},{id:'baker',x:5,y:5,name:'Cannella, la fornaia',icon:'🍪'}]},
- forest:{name:'Bosco innevato',chapter:'CAPITOLO 3 · TRACCE NELLA NEVE',tiles:[
-"####################","#ssssssssssssssssss#","#s....t...........s#","#s................s#","#s......####......s#","#s......#..#......s#","#s......#..#...c..s#","#s.................s#","#s..w.............s#","#s.................s#","#ssssssssssssssssss#","####################"],npcs:[{id:'reindeer',x:14,y:6,name:'Brina, la renna',icon:'🦌'}]}
-};
-let current=maps.workshop;
-const player={};
-const colors={g:'#6e9a72','.' :'#b8d3ad',w:'#8b6549',t:'#a84e4b',c:'#e8bd68',p:'#d8e6d1',s:'#d7e8e5','#':'#314b47'};
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function text(t,x,y,size=10,color='#fff'){ctx.fillStyle=color;ctx.font=`${size}px monospace`;ctx.fillText(t,x,y)}
-function drawTile(ch,x,y){
- const px=x*TILE,py=y*TILE;rect(px,py,TILE,TILE,colors[ch]||'#7da17b');
- if(ch==='g'||ch==='.') {rect(px+4,py+5,3,2,'#d7e8bd');rect(px+22,py+20,3,2,'#71916d')}
- if(ch==='w'){rect(px+2,py+3,28,5,'#b58a61');rect(px+5,py+13,22,4,'#604b3d');rect(px+2,py+25,28,4,'#604b3d')}
- if(ch==='t'){rect(px+3,py+5,26,23,'#9b4c42');rect(px+7,py+9,18,14,'#e8bd68');rect(px+14,py+9,4,14,'#9b4c42')}
- if(ch==='c'){rect(px+4,py+9,24,18,'#8e563e');rect(px+4,py+6,24,6,'#e8bd68');rect(px+14,py+9,4,18,'#e8bd68')}
- if(ch==='p'){rect(px+5,py+5,22,22,'#d9e8d2');rect(px+10,py+10,12,12,'#8c9b8b')}
- if(ch==='s'){rect(px,py,TILE,TILE,'#d7e8e5');rect(px+4,py+7,3,2,'#fff');rect(px+23,py+24,4,2,'#fff')}
- if(ch==='#'){rect(px,py,TILE,TILE,'#314b47');rect(px+3,py+4,26,5,'#587366')}
-}
-function drawChar(x,y,kind,label){
- const px=x*TILE,py=y*TILE;
- if(kind==='player'){
-  rect(px+10,py+9,12,15,'#c98b54');rect(px+8,py+4,16,8,'#a84e4b');rect(px+11,py+1,10,7,'#f1d8a4');rect(px+12,py+14,3,3,'#172b35');rect(px+19,py+14,3,3,'#172b35');rect(px+10,py+24,5,5,'#604b3d');rect(px+18,py+24,5,5,'#604b3d');
- } else if(kind==='polpetta'){
-  // Gatto bianco e grigio, con coda e orecchie
-  rect(px+7,py+13,19,12,'#f3f0e5');rect(px+9,py+8,14,13,'#f3f0e5');rect(px+9,py+5,5,7,'#8c9698');rect(px+19,py+5,5,7,'#8c9698');rect(px+18,py+14,6,6,'#8c9698');rect(px+25,py+16,5,3,'#8c9698');rect(px+12,py+14,2,2,'#263b3b');rect(px+19,py+14,2,2,'#263b3b');rect(px+15,py+18,3,2,'#d28b91');
- } else {
-  rect(px+9,py+10,15,16,'#c98b54');rect(px+7,py+5,19,9,'#a84e4b');rect(px+10,py+2,5,7,'#f1d8a4');rect(px+20,py+2,5,7,'#f1d8a4');rect(px+12,py+15,3,3,'#172b35');rect(px+20,py+15,3,3,'#172b35');
- }
- if(label){rect(px-9,py-9,50,10,'#172b35');text('!',px+12,py-1,9,'#e8bd68')}
-}
-function draw(){
- ctx.clearRect(0,0,640,400);
- current.tiles.forEach((row,y)=>[...row].forEach((ch,x)=>drawTile(ch,x,y)));
- // piccoli dettagli natalizi e neve
- if(state.area==='workshop'){rect(90,65,58,8,'#a84e4b');rect(94,73,50,5,'#e8bd68');}
- current.npcs.forEach(n=>drawChar(n.x,n.y,n.id==='polpetta'?'polpetta':'npc',true));
- drawChar(state.x,state.y,'player',false);
- // overlay istruzioni
- ctx.fillStyle='#172b35';ctx.globalAlpha=.78;ctx.fillRect(8,8,190,20);ctx.globalAlpha=1;
- text('ESPLORA IL POLO NORD',14,22,9,'#f6efd9');
-}
-function addItem(id,name,desc,icon){if(!state.inventory.some(i=>i.id===id)){state.inventory.push({id,name,desc,icon});$('itemCount').textContent=state.inventory.length;}}
-function note(s){if(!state.journal.includes(s))state.journal.push(s);}
-function showDialogue(name,icon,lines,onEnd){
- const d=$('dialogue');d.hidden=false;state.dialogue={name,icon,lines,index:0,onEnd};renderLine();
-}
-function renderLine(){
- const d=state.dialogue;if(!d)return;
- $('speakerName').textContent=d.name;$('speakerIcon').textContent=d.icon;
- $('dialogueText').textContent=d.lines[d.index];
- $('dialogueCount').textContent=`${d.index+1}/${d.lines.length}`;
- $('nextDialogue').textContent=d.index===d.lines.length-1?'CHIUDI  ✦':'CONTINUA  ▶';
-}
-function closeDialogue(){const cb=state.dialogue?.onEnd;state.dialogue=null;$('dialogue').hidden=true;if(cb)cb();draw();}
-$('nextDialogue').addEventListener('click',()=>{if(!state.dialogue)return;if(state.dialogue.index<state.dialogue.lines.length-1){state.dialogue.index++;renderLine()}else closeDialogue()});
-function interact(){
- if(state.dialogue)return;
- const near=current.npcs.find(n=>Math.abs(n.x-state.x)+Math.abs(n.y-state.y)<=1);
- if(near){talk(near);return;}
- // oggetti esaminabili
- if(state.area==='workshop'&&!state.flags.openedCabinet&&state.x>=14&&state.y>=7){
-  if(state.flags.gotKey){state.flags.openedCabinet=true;state.flags.gotLedger=true;addItem('ledger','Registro delle spedizioni','Una pagina riporta una deviazione verso il vecchio sentiero della pineta.','📜');note('Nel registro compare una deviazione: il pacco per Laura è passato dal sentiero della pineta.');showDialogue('Armadietto','🗄️',['La chiave gira con un clic. Dentro trovi il registro delle spedizioni.','Una nota è cerchiata: “Deviazione per il sentiero della pineta — ponte principale non agibile”.'],'');}
-  else showDialogue('Armadietto','🗄️',['Un armadietto chiuso. La serratura sembra piuttosto vecchia.'],'');
-  return;
- }
- if(state.area==='forest'&&state.x>=13&&state.y>=6&&!state.flags.foundParcel){
-  state.flags.foundParcel=true;addItem('bell','Campanellino della slitta','Un campanellino con un fiocco rosso. Brina potrebbe riconoscerlo.','🔔');note('Ho trovato un campanellino vicino alle tracce della slitta.');showDialogue('Tracce nella neve','🔎',['Tra la neve spunta un piccolo campanellino con un fiocco rosso.','Qualcuno è passato di qui con una slitta. Lo porto con me.']);return;
- }
- showDialogue('Esamina','🔍',['Non sembra esserci niente di interessante qui.']);
-}
-function talk(n){
- if(n.id==='santa'){
-  if(!state.flags.talkedSanta){state.flags.talkedSanta=true;showDialogue(n.name,n.icon,['Oh, eccoti! Ho una missione speciale per te.','Devi consegnare due regali a Laura: i biglietti per il concerto di Tony2Milly e una maschera da snowboard.','Il primo pacco è pronto. Il secondo risulta in viaggio, ma il registro delle spedizioni è incompleto.','Parla con Nocciolo: è lui che tiene le chiavi del magazzino. E mi raccomando: niente panico, è pur sempre Natale!'],()=>note('Babbo Natale mi ha detto che i due regali per Laura sono i biglietti di Tony2Milly e una maschera da snowboard.'));}
-  else showDialogue(n.name,n.icon,['La missione è nelle tue mani! Nocciolo ha le chiavi del magazzino. E cerca di non farti distrarre dai biscotti... anche se so che è difficile!']);
- }
- if(n.id==='keeper'){
-  if(!state.flags.gotKey){showDialogue(n.name,n.icon,['Le chiavi? Certo, ce le ho io. Ma prima devo finire l’inventario.','Ho perso il mio portachiavi tra gli scatoloni... Se mi aiuti a ritrovare il timbro del magazzino, ti darò la chiave.','Aspetta: forse è proprio sul banco vicino alla porta.'],()=>{state.flags.gotKey=true;addItem('key','Chiave del magazzino','Una vecchia chiave di ottone. Potrebbe aprire l’armadietto.','🗝️');note('Nocciolo mi ha affidato la chiave del magazzino.');});}
-  else showDialogue(n.name,n.icon,['Hai trovato qualcosa nel registro? Se c’è una deviazione, il postino Piuma saprà dirti qualcosa.']);
- }
- if(n.id==='polpetta'){
-  if(!state.flags.helpedCat){showDialogue('Polpetta',n.icon,['Mrrp. Miao.','Polpetta ti guarda con aria molto seria. Accanto a lei c’è un biscotto a forma di stella, caduto da un vassoio.','Sembra che voglia attirare la tua attenzione...'],()=>{state.flags.helpedCat=true;addItem('cookie','Biscotto a stella','Un biscotto preparato durante la Settimana dei Biscotti di Laura. Polpetta sembra averlo adottato.','🍪');note('Polpetta, il gatto bianco e grigio, custodiva un biscotto a stella.');});}
-  else showDialogue('Polpetta',n.icon,['Prrrr. Polpetta si struscia sulle tue gambe.','Il suo sguardo dice chiaramente che un altro biscotto non sarebbe una cattiva idea.']);
- }
- if(n.id==='postman'){
-  if(!state.flags.talkedPostman){state.flags.talkedPostman=true;showDialogue(n.name,n.icon,['Io ho consegnato tutto quello che mi è stato affidato!','Beh... quasi tutto. Una slitta ha chiesto di cambiare percorso per via del ponte ghiacciato.','Non ricordo il nome della renna. Però aveva un campanellino rosso e veniva dalla pineta.','Se trovi il registro, posso confrontarlo con la mia lista.'],()=>note('Piuma conferma che la slitta ha cambiato percorso a causa del ponte ghiacciato. La renna aveva un campanellino rosso.'));}
-  else if(state.flags.gotLedger){showDialogue(n.name,n.icon,['La deviazione sul registro coincide con quello che ricordo.','La renna Brina conosce il sentiero alternativo. Cercala nella pineta.']);}
-  else showDialogue(n.name,n.icon,['Senza il registro non posso essere sicuro della destinazione. Cerca nell’ufficio del magazzino!']);
- }
- if(n.id==='baker'){
-  showDialogue(n.name,n.icon,['Benvenuto nella Settimana dei Biscotti! Qui sforniamo stelline, omini allo zenzero e montagne di frollini.','Ho sentito che Laura ogni anno prepara biscotti da regalare a Natale. Una tradizione deliziosa!','Polpetta, invece, considera ogni biscotto una proprietà personale. Non dirle che te l’ho detto.']);
- }
- if(n.id==='reindeer'){
-  if(state.flags.gotLedger&&state.flags.foundParcel){showDialogue(n.name,n.icon,['Quel campanellino! È il mio. Mi è caduto quando ho dovuto frenare vicino al vecchio ponte.','Il pacco non è andato perduto: l’ho affidato al deposito di montagna per tenerlo al sicuro.','La consegna ripartirà appena il sentiero sarà libero. Puoi avvisare Babbo Natale: il regalo arriverà presto!'],()=>{state.flags.gotClue=true;note('Brina conferma: la maschera da snowboard è al sicuro nel deposito di montagna e ripartirà presto.');});}
-  else showDialogue(n.name,n.icon,['Non posso fermarmi molto! Sto controllando il sentiero alternativo.','Se trovi il registro delle spedizioni e il mio campanellino, potrò spiegarti cosa è successo.']);
- }
-}
-function move(dx,dy){
- if(state.dialogue)return;
- const nx=state.x+dx,ny=state.y+dy;
- if(nx<0||ny<0||nx>=COLS||ny>=ROWS)return;
- const ch=current.tiles[ny]?.[nx]||'#';if(ch==='#'||ch==='w'||ch==='t'||ch==='c')return;
- state.x=nx;state.y=ny;state.dir=dx?'side':dy<0?'up':'down';draw();
-}
-function changeArea(area,x,y){
- state.area=area;current=maps[area];state.x=x;state.y=y;$('locationName').textContent=current.name;$('chapterLabel').textContent=current.chapter;draw();
-}
-function tryExit(){
- if(state.area==='workshop'&&state.x===9&&state.y===10){changeArea('village',9,2);return true}
- if(state.area==='village'&&state.x===9&&state.y===2){changeArea('workshop',9,9);return true}
- if(state.area==='village'&&state.x===18&&state.y===5){changeArea('forest',2,8);return true}
- if(state.area==='forest'&&state.x===1&&state.y===8){changeArea('village',17,5);return true}
- return false;
-}
-function stepMove(dx,dy){move(dx,dy);tryExit();}
-document.querySelectorAll('[data-dir]').forEach(b=>{
- const fn=()=>{const d=b.dataset.dir;stepMove(d==='left'?-1:d==='right'?1:0,d==='up'?-1:d==='down'?1:0)};
- b.addEventListener('click',fn);
- b.addEventListener('touchstart',e=>{e.preventDefault();fn()},{passive:false});
-});
-$('actionBtn').addEventListener('click',interact);
-window.addEventListener('keydown',e=>{const m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};if(m[e.key]){e.preventDefault();stepMove(...m[e.key])}if(e.key===' '||e.key==='Enter'){e.preventDefault();interact()}});
-function showModal(kind){
- const isBag=kind==='bag';$('modalKicker').textContent=isBag?'IL TUO ZAINO':'APPUNTI DI VIAGGIO';$('modalTitle').textContent=isBag?'Oggetti raccolti':'Diario della missione';
- const content=$('modalContent');content.innerHTML='';
- const arr=isBag?state.inventory:state.journal;
- if(!arr.length){content.innerHTML='<p>Per ora è vuoto. Esplora e parla con gli abitanti!</p>'}
- else arr.forEach(v=>{const div=document.createElement('div');div.className=isBag?'item':'journal-entry';if(isBag)div.innerHTML=`<div class="item-icon">${v.icon}</div><div><strong>${v.name}</strong><p>${v.desc}</p></div>`;else div.textContent=v;content.appendChild(div)});
- $('modal').hidden=false;
-}
-$('bagBtn').onclick=()=>showModal('bag');$('journalBtn').onclick=()=>showModal('journal');$('closeModal').onclick=()=> $('modal').hidden=true;
-$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').hidden=true});
-$('screenHint').textContent='Frecce / WASD per muoverti · A o Invio per interagire';
-draw();
+  'use strict';
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const $ = id => document.getElementById(id);
+  const W = 640, H = 400;
+
+  const assetNames = ['workshop','village','forest','mountain','elf','santa','baker','keeper','postman','reindeer','laura','cat'];
+  const assets = {};
+  assetNames.forEach(name => { const img = new Image(); img.src = `assets/${name}.png`; assets[name] = img; });
+
+  const state = {
+    area: 'workshop', x: 300, y: 330, facing: 'up', moving: false,
+    inventory: [], journal: ["Babbo Natale mi ha affidato una missione speciale per Laura."],
+    flags: { mission:false, keeperWarned:false, gotCookie:false, gotKey:false, gotLedger:false, gotRope:false, postmanKnows:false, foundBell:false, brinaKnows:false, gotDispatch:false, delivered:false },
+    dialog: null, snow: Array.from({length:65}, () => ({x:Math.random()*W,y:Math.random()*H,s:.4+Math.random()*1.25,dx:-.2+Math.random()*.4})),
+    lastMove: 0
+  };
+
+  const areas = {
+    workshop: { name:'Officina di Babbo Natale', chapter:"CAPITOLO 1 · L'INCARICO", bg:'workshop', npcs:[
+      {id:'santa',name:'Babbo Natale',sprite:'santa',x:322,y:286},
+      {id:'keeper',name:'Nocciolo, il magazziniere',sprite:'keeper',x:100,y:272}
+    ], objects:[{id:'locker',name:'Armadietto delle spedizioni',x:520,y:266,icon:'🗄️'}]},
+    village: { name:'Villaggio degli elfi', chapter:'CAPITOLO 1 · L’INCARICO', bg:'village', npcs:[
+      {id:'santa',name:'Babbo Natale',sprite:'santa',x:190,y:205},
+      {id:'baker',name:'Fornaria, la fornaia',sprite:'baker',x:334,y:188},
+      {id:'polpetta',name:'Polpetta',sprite:'cat',x:420,y:207},
+      {id:'postman',name:'Piuma, il postino',sprite:'postman',x:530,y:207},
+      {id:'laura',name:'Laura',sprite:'laura',x:575,y:207}
+    ], objects:[{id:'notice',name:'Bacheca delle spedizioni',x:80,y:207,icon:'📌'}]},
+    forest: { name:'Sentiero della pineta', chapter:'CAPITOLO 3 · TRACCE NELLA NEVE', bg:'forest', npcs:[
+      {id:'brina',name:'Brina, la renna',sprite:'reindeer',x:492,y:207}
+    ], objects:[{id:'bell',name:'Qualcosa brilla nella neve',x:385,y:210,icon:'✨'}]},
+    mountain: { name:'Deposito delle montagne', chapter:'CAPITOLO 4 · L’ULTIMA TRACCIA', bg:'mountain', npcs:[], objects:[{id:'depot',name:'Cassa della spedizione',x:440,y:210,icon:'📦'}]}
+  };
+
+  const items = {
+    cookie:{name:'Biscotto a stella',desc:'Un biscotto della Settimana dei Biscotti. Profuma di cannella e burro.',icon:'🍪'},
+    key:{name:'Chiave di ottone',desc:'Polpetta l’ha tenuta al sicuro... a modo suo. Apre l’armadietto in officina.',icon:'🗝️'},
+    ledger:{name:'Registro delle spedizioni',desc:'Una pagina riporta una deviazione verso il sentiero della pineta.',icon:'📜'},
+    rope:{name:'Corda da slitta',desc:'Una corda robusta con un piccolo gancio. Può servire per mettere in sicurezza un carico.',icon:'🪢'},
+    bell:{name:'Campanellino rosso',desc:'Il campanellino della slitta di Brina, caduto vicino alle tracce.',icon:'🔔'},
+    dispatch:{name:'Tagliando di spedizione',desc:'Conferma che la maschera da snowboard di Laura è al sicuro ed è ripartita verso la destinazione finale.',icon:'🧾'}
+  };
+
+  function hasItem(id){ return state.inventory.some(it => it.id === id); }
+  function addItem(id){ if(!hasItem(id)){ state.inventory.push({id,...items[id]}); updateItemCount(); addNote(`Ho raccolto: ${items[id].name}.`); } }
+  function removeItem(id){ state.inventory = state.inventory.filter(it => it.id !== id); updateItemCount(); }
+  function updateItemCount(){ $('itemCount').textContent = state.inventory.length; }
+  function addNote(note){ if(!state.journal.includes(note)) state.journal.push(note); }
+
+  function setArea(name, x, y){
+    state.area = name; state.x=x; state.y=y;
+    const area=areas[name];
+    $('sceneName').textContent=area.name; $('locationLabel').textContent=area.name; $('chapterName').textContent=area.chapter;
+    $('interactTip').textContent = name==='village' ? 'La piazza è piena di indizi: parla con tutti!' : 'Avvicinati ai personaggi o agli oggetti e premi AZIONE';
+    draw();
+  }
+
+  function lineDialog(speaker, portrait, lines, onClose){
+    state.dialog={speaker,portrait,lines,index:0,onClose};
+    $('dialoguePanel').hidden=false; $('dialogueChoices').innerHTML=''; $('continueBtn').hidden=false; renderDialog();
+  }
+  function renderDialog(){
+    const d=state.dialog; if(!d)return;
+    $('speakerName').textContent=d.speaker; $('portraitIcon').textContent=d.portrait; $('dialogueText').textContent=d.lines[d.index]; $('dialogueProgress').textContent=`${d.index+1}/${d.lines.length}`;
+    $('continueBtn').textContent=d.index===d.lines.length-1?'CHIUDI  ✦':'CONTINUA  ▶';
+  }
+  function endDialog(){
+    const cb=state.dialog && state.dialog.onClose; state.dialog=null; $('dialoguePanel').hidden=true; $('dialogueChoices').innerHTML='';
+    if(cb) cb(); draw();
+  }
+  $('continueBtn').addEventListener('click',()=>{
+    const d=state.dialog;if(!d)return;
+    if(d.index<d.lines.length-1){d.index++;renderDialog();}else endDialog();
+  });
+  function choiceDialog(speaker, portrait, text, choices){
+    state.dialog={speaker,portrait,lines:[text],index:0,onClose:null};
+    $('dialoguePanel').hidden=false; $('speakerName').textContent=speaker; $('portraitIcon').textContent=portrait;
+    $('dialogueText').textContent=text; $('dialogueProgress').textContent='SCELTA'; $('continueBtn').hidden=true;
+    const holder=$('dialogueChoices');holder.innerHTML='';
+    choices.forEach(choice=>{const b=document.createElement('button');b.textContent=choice.label;b.addEventListener('click',()=>{state.dialog=null;$('dialoguePanel').hidden=true;$('continueBtn').hidden=false;holder.innerHTML='';choice.action();draw();});holder.appendChild(b);});
+  }
+
+  function talk(npc){
+    if(npc.id==='santa'){
+      if(!state.flags.mission){
+        lineDialog(npc.name,'🎅',[
+          'Oh, eccoti! Ho una missione davvero speciale per te, piccolo elfo.',
+          'Devi consegnare due regali a Laura: due biglietti per il concerto di Tony2Milly e una maschera da snowboard.',
+          'Il primo pacco è pronto. Il secondo risulta ancora in viaggio, ma il registro delle spedizioni è incompleto.',
+          'Comincia parlando con Nocciolo in officina. E non sottovalutare gli abitanti del villaggio: qui tutti sanno qualcosa!'
+        ],()=>{state.flags.mission=true;addNote('I due regali per Laura sono: i biglietti per Tony2Milly e una maschera da snowboard.');addNote('Il registro delle spedizioni è incompleto: devo parlare con Nocciolo.');});
+      } else if(state.flags.gotDispatch){
+        lineDialog(npc.name,'🎅',['Ottimo lavoro! Il tagliando conferma che la maschera è al sicuro e sta arrivando.','Ora manca solo una cosa: consegnare a Laura il primo pacco. Non farla aspettare!']);
+      } else {
+        lineDialog(npc.name,'🎅',['Hai scoperto qualcosa? Ricorda: il registro, il postino e la renna potrebbero aiutarti a ricostruire il percorso.','E se incontri Polpetta, non prometterle biscotti che non puoi mantenere.']);
+      }
+    }
+    else if(npc.id==='keeper'){
+      if(!state.flags.mission){lineDialog(npc.name,'🧝',['Ehi, piano con quegli scatoloni! Qui c’è un ordine preciso... almeno, di solito.','Babbo Natale ti ha mandato? Allora parla con lui prima di mettere mano al magazzino.']);return;}
+      if(!state.flags.gotKey){
+        lineDialog(npc.name,'🧝',['Mi manca la chiave dell’armadietto delle spedizioni. L’avevo lasciata sul banco, ma è sparita.',
+          'Ho visto Polpetta giocare con qualcosa di luccicante. Se riesci a convincerla a restituirla, potrai consultare il registro.',
+          'Ehm... “convincerla” è una parola grossa. Polpetta ha un debole per i biscotti.'],()=>{state.flags.keeperWarned=true;addNote('Nocciolo ha perso la chiave dell’armadietto. Polpetta potrebbe averla presa: forse un biscotto la convincerà a restituirla.');});
+      } else if(!state.flags.gotLedger){lineDialog(npc.name,'🧝',['Hai recuperato la chiave? L’armadietto è quello accanto al banco di lavoro, sul lato destro.']);}
+      else if(!state.flags.gotRope){lineDialog(npc.name,'🧝',['Nel registro c’è una deviazione? Allora servirà una corda da slitta.','Prendi questa: era nel cassetto dell’armadietto. Potrebbe tornare utile sulle montagne.'],()=>{state.flags.gotRope=true;addItem('rope');});}
+      else lineDialog(npc.name,'🧝',['La corda ti sarà utile vicino al deposito di montagna. E porta i miei saluti a Brina!']);
+    }
+    else if(npc.id==='baker'){
+      if(!state.flags.gotCookie){lineDialog(npc.name,'🍪',[
+        'Benvenuto! Sei arrivato proprio durante la Settimana dei Biscotti di Laura.',
+        'Sai, ogni anno Laura prepara biscotti da regalare a Natale. Una tradizione che mette tutti di buon umore!',
+        'Ne ho sfornato uno a forma di stella in più. Tienilo: magari farà felice qualcuno... soprattutto se ha i baffi.'
+      ],()=>{state.flags.gotCookie=true;addItem('cookie');});}
+      else lineDialog(npc.name,'🍪',['La Settimana dei Biscotti è un lavoro enorme, ma ne vale la pena.','Ho visto Polpetta gironzolare vicino all’officina. Non fidarti di quegli occhioni: è una piccola ladra di cose luccicanti!']);
+    }
+    else if(npc.id==='polpetta'){
+      if(!state.flags.gotKey){
+        if(hasItem('cookie')){
+          choiceDialog('Polpetta','🐈','Mrrrr. Polpetta annusa l’aria, poi guarda il biscotto a stella... e infine la tasca dove spunta una chiave di ottone. Cosa fai?',[
+            {label:'Offrile il biscotto 🍪',action:()=>{removeItem('cookie');state.flags.gotKey=true;addItem('key');addNote('Polpetta ha accettato il biscotto e ha lasciato cadere la chiave di ottone.');lineDialog('Polpetta','🐈',['Mrrp! Affare fatto. Il biscotto era buonissimo.','La chiave? Non l’ho rubata... l’avevo solo presa in prestito per giocare. Forse. ❤️']);}},
+            {label:'Tienilo per dopo',action:()=>lineDialog('Polpetta','🐈',['Polpetta ti guarda, poi si gira dall’altra parte con aria offesa.','Miao. Torna quando avrai cambiato idea.'])}
+          ]);
+        }else lineDialog('Polpetta','🐈',['Mrrr? Polpetta ti osserva con i suoi occhi tondi.','Poi guarda la tua tasca, annusa l’aria e fa un miagolio molto eloquente.','Forse un biscotto della Settimana dei Biscotti potrebbe convincerla.']);
+      }else lineDialog('Polpetta','🐈',['Prrrrr. Polpetta si strofina sulle tue gambe.','La missione può aspettare: un altro biscotto non sarebbe male.']);
+    }
+    else if(npc.id==='postman'){
+      if(!state.flags.gotLedger){lineDialog(npc.name,'📮',['Io consegno quello che mi viene affidato, senza fare domande!',
+        'Però negli ultimi giorni c’è stato un gran movimento. Una slitta ha cambiato percorso a causa del ponte ghiacciato.',
+        'Senza il registro non posso dirti quale pacco fosse. Cerca nell’armadietto dell’officina.']);}
+      else if(!state.flags.postmanKnows){lineDialog(npc.name,'📮',['Fammi vedere... sì, questo è il registro che cercavo!',
+        'Ecco qui: il secondo pacco è stato deviato verso il sentiero della pineta dopo che il ponte principale è diventato impraticabile.',
+        'La slitta era di Brina. Ricordo il suono del suo campanellino rosso. Se lo trovi, lei potrà confermarti tutto.'],()=>{state.flags.postmanKnows=true;addNote('Piuma conferma la deviazione verso la pineta: devo trovare Brina e il suo campanellino rosso.');});}
+      else lineDialog(npc.name,'📮',['Brina è sul sentiero della pineta. Cerca il suo campanellino vicino alle tracce della slitta.','Le consegne di Natale sono sempre un’avventura!']);
+    }
+    else if(npc.id==='brina'){
+      if(!state.flags.postmanKnows){lineDialog(npc.name,'🦌',['Non posso fermarmi molto: sto controllando il sentiero alternativo.','Parla prima con Piuma al villaggio. Lui ha il registro delle spedizioni.']);}
+      else if(!state.flags.foundBell){lineDialog(npc.name,'🦌',['Ho dovuto frenare di colpo vicino al vecchio ponte e ho perso il campanellino della slitta.','Senza quello non posso confermare che la spedizione fosse la mia. Puoi aiutarmi a ritrovarlo?']);}
+      else if(!state.flags.brinaKnows){lineDialog(npc.name,'🦌',['Il mio campanellino! Allora eri tu ad averlo trovato.',
+        'Ora ricordo tutto: il pacco di Laura non è andato perduto. Durante la tempesta l’ho portato al deposito di montagna per tenerlo al sicuro.',
+        'È proprio la maschera da snowboard. La spedizione ripartirà non appena il carico sarà fissato: al deposito troverai una cassa da mettere in sicurezza.'],()=>{state.flags.brinaKnows=true;addNote('Brina conferma che la maschera da snowboard è al sicuro nel deposito di montagna. Serve una corda per fissare il carico e far ripartire la spedizione.');});}
+      else lineDialog(npc.name,'🦌',['La maschera è al sicuro, te lo prometto. Controlla la cassa al deposito e usa la corda da slitta.']);
+    }
+    else if(npc.id==='laura'){
+      if(state.flags.gotDispatch&&!state.flags.delivered){
+        lineDialog('Laura','❤️',['Oh! Un elfo del Polo Nord? Sei venuto fin qui per me?',
+          'Hai passato tutto questo tempo a cercare i miei regali? Ma che avventura!',
+          'Aspetta... questo pacchetto è per me?'],()=>{state.flags.delivered=true;addNote('Ho consegnato a Laura i due biglietti per il concerto di Tony2Milly. La maschera da snowboard arriverà con una spedizione separata.');$('finalOverlay').hidden=false;});
+      } else if(state.flags.delivered){lineDialog('Laura','❤️',['Non vedo l’ora del concerto! E per la maschera... terrò d’occhio il corriere. ❤️']);}
+      else lineDialog('Laura','❤️',['Ciao piccolo elfo! Hai un pacchetto per me?','Sento che questo Natale nasconde una bella sorpresa...']);
+    }
+  }
+
+  function interactObject(obj){
+    if(obj.id==='locker'){
+      if(!state.flags.gotKey){lineDialog('Armadietto','🗄️',['Un armadietto di legno con una serratura di ottone. È chiuso.','Sembra proprio quello di cui parlava Nocciolo.']);}
+      else if(!state.flags.gotLedger){lineDialog('Armadietto','🗝️',['La chiave gira con un clic. Dentro trovi il registro delle spedizioni e una corda robusta con un piccolo gancio.','Una nota è cerchiata in rosso: “Deviazione per il sentiero della pineta — ponte principale non agibile”.'],()=>{state.flags.gotLedger=true;state.flags.gotRope=true;state.flags.gotKey=false;removeItem('key');addItem('ledger');addItem('rope');addNote('Il registro riporta una deviazione verso il sentiero della pineta. Ho trovato anche una corda da slitta.');});}
+      else lineDialog('Armadietto','🗄️',['Hai già preso tutto quello che poteva servirti.']);
+    }
+    else if(obj.id==='notice'){
+      lineDialog('Bacheca','📌',['La bacheca è piena di annunci: turni di consegna, ricette di biscotti e avvisi per la festa di Natale.','Un foglietto recita: “Chi trova un campanellino rosso lo riporti a Brina!”.']);
+    }
+    else if(obj.id==='bell'){
+      if(!state.flags.postmanKnows){lineDialog('Tracce nella neve','🔎',['Tra le impronte della slitta c’è qualcosa che luccica.','Prima di raccoglierlo, però, dovresti capire chi stai cercando. Piuma al villaggio potrebbe aiutarti.']);}
+      else if(!state.flags.foundBell){lineDialog('Tracce nella neve','🔔',['Sotto un cumulo di neve trovi un campanellino rosso con un piccolo fiocco.','Dev’essere quello che ha perso Brina!'],()=>{state.flags.foundBell=true;addItem('bell');});}
+      else lineDialog('Tracce nella neve','🔎',['Le impronte della slitta proseguono verso il vecchio ponte.']);
+    }
+    else if(obj.id==='depot'){
+      if(!state.flags.brinaKnows){lineDialog('Cassa della spedizione','📦',['Una cassa pesante, bloccata con una cinghia.','Non sai ancora se è quella giusta: parla prima con Brina.']);}
+      else if(!state.flags.gotRope){lineDialog('Cassa della spedizione','📦',['La cassa è pronta, ma la cinghia si è allentata. Ti serve una corda robusta.']);}
+      else if(!state.flags.gotDispatch){lineDialog('Cassa della spedizione','🪢',['Usi la corda e il gancio per fissare il carico. La cassa si apre: dentro c’è il tagliando di spedizione!',
+        'Il documento conferma che la maschera da snowboard di Laura è integra e che la consegna è ripartita verso la destinazione finale.'],()=>{state.flags.gotDispatch=true;addItem('dispatch');addNote('Il tagliando conferma: la maschera da snowboard è di nuovo in viaggio e arriverà presto.');});}
+      else lineDialog('Cassa della spedizione','📦',['La cassa è al sicuro. La spedizione è ripartita!']);
+    }
+  }
+
+  function nearestTarget(){
+    const area=areas[state.area]; let best=null, dist=Infinity;
+    for(const n of area.npcs){if(n.id==='laura'&&!state.flags.gotDispatch)continue;const d=Math.hypot(n.x-state.x,n.y-state.y);if(d<43&&d<dist){best=n;dist=d;}}
+    for(const o of area.objects){const d=Math.hypot(o.x-state.x,o.y-state.y);if(d<39&&d<dist){best=o;dist=d;}}
+    return best;
+  }
+  function interact(){
+    if(state.dialog||!$('introOverlay').hidden||!$('finalOverlay').hidden)return;
+    const target=nearestTarget();
+    if(!target){lineDialog('Esamina','🔎',['Non c’è nulla di utile qui. Prova ad avvicinarti a un personaggio o a un oggetto.']);return;}
+    if(target.sprite)talk(target);else interactObject(target);
+  }
+
+  function blocked(x,y){
+    if(x<22||x>618||y<115||y>380)return true;
+    if(state.area==='workshop'){
+      if(y<122)return true;
+      if(x<142&&y<235)return true;
+      if(x>493&&y<224)return true;
+      if(x>185&&x<445&&y>140&&y<255)return true;
+      return false;
+    }
+    if(state.area==='village'){
+      if(y<178||y>226)return true;
+      return false;
+    }
+    if(state.area==='forest'){
+      if(y<165||y>235)return true;
+      return false;
+    }
+    if(state.area==='mountain'){
+      if(y<155||y>235)return true;
+      return false;
+    }
+    return false;
+  }
+
+  function move(dx,dy){
+    if(state.dialog||!$('introOverlay').hidden||!$('finalOverlay').hidden)return;
+    const nx=state.x+dx*10, ny=state.y+dy*10;
+    if(!blocked(nx,ny)){state.x=nx;state.y=ny;state.facing=dx<0?'left':dx>0?'right':dy<0?'up':'down';state.moving=true;draw();}
+    checkExits();
+  }
+  function checkExits(){
+    if(state.area==='workshop'&&state.x>605&&state.y>320){setArea('village',70,205);return;}
+    if(state.area==='village'&&state.x<30&&state.y>180&&state.y<260){setArea('workshop',575,330);return;}
+    if(state.area==='village'&&state.x>608&&state.y>175&&state.y<258){if(!state.flags.postmanKnows){state.x=590;lineDialog('Sentiero della pineta','🌲',['Il sentiero è aperto, ma prima sarebbe meglio parlare con Piuma. Potrebbe sapere dove è diretta la spedizione.']);}else setArea('forest',65,205);return;}
+    if(state.area==='forest'&&state.x<30&&state.y>180&&state.y<235){setArea('village',575,205);return;}
+    if(state.area==='forest'&&state.x>608&&state.y>180&&state.y<235){if(!state.flags.brinaKnows){state.x=585;lineDialog('Passo di montagna','🏔️',['Il sentiero verso il deposito è ripido e la neve è alta. Prima devi parlare con Brina.']);}else setArea('mountain',80,205);return;}
+    if(state.area==='mountain'&&state.x<30&&state.y>180&&state.y<235){setArea('forest',575,205);return;}
+  }
+
+  function drawSprite(name,x,y,w=30,h=40){const img=assets[name];if(img&&img.complete&&img.naturalWidth){ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h+7),w,h);}}
+  function drawPrompt(x,y,txt='!'){
+    ctx.fillStyle='#192b42';ctx.fillRect(x-8,y-32,16,15);ctx.strokeStyle='#e7c37f';ctx.lineWidth=1;ctx.strokeRect(x-8,y-32,16,15);ctx.fillStyle='#f6e4b7';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText(txt,x,y-21);ctx.textAlign='left';
+  }
+  function draw(){
+    const area=areas[state.area]; const bg=assets[area.bg];
+    if(bg&&bg.complete&&bg.naturalWidth)ctx.drawImage(bg,0,0,W,H);else{ctx.fillStyle='#354c78';ctx.fillRect(0,0,W,H);}
+    // exits and useful objects are marked subtly, not with intrusive labels
+    if(state.area==='workshop'){
+      if(!state.flags.gotLedger){ctx.fillStyle='#f0c46d';ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(520,260,28,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    }
+    if(state.area==='village'&&state.flags.gotDispatch&&!state.flags.delivered){drawPrompt(570,173,'♥');}
+    for(const n of area.npcs){if(n.id==='laura'&&!state.flags.gotDispatch)continue;drawSprite(n.sprite,n.x,n.y,n.id==='polpetta'?42:(n.id==='baker'?38:34),n.id==='polpetta'?34:(n.id==='baker'?58:46));if(Math.hypot(n.x-state.x,n.y-state.y)<70)drawPrompt(n.x,n.y-30,n.id==='laura'?'♥':'!');}
+    for(const o of area.objects){
+      if(o.id==='bell'&&!state.flags.foundBell){ctx.fillStyle='#f4ce79';ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(o.x,o.y,13+Math.sin(Date.now()/210)*2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.font='15px serif';ctx.fillText('🔔',o.x-9,o.y+5);}
+      if(o.id==='locker'&&!state.flags.gotLedger){ctx.font='20px serif';ctx.fillText('🗄️',o.x-11,o.y+7);}
+      if(o.id==='depot'){ctx.font='24px serif';ctx.fillText('📦',o.x-12,o.y+8);}
+      if(o.id==='notice'){ctx.font='19px serif';ctx.fillText('📌',o.x-9,o.y+6);}
+    }
+    drawSprite('elf',state.x,state.y,38,58);
+    // snowfall foreground
+    ctx.save();ctx.globalAlpha=.65;for(const flake of state.snow){ctx.fillStyle='#e9f1fb';ctx.fillRect(Math.round(flake.x),Math.round(flake.y),flake.s>1?2:1,flake.s>1?2:1);flake.x+=flake.dx;flake.y+=flake.s;if(flake.y>H){flake.y=-3;flake.x=Math.random()*W;}if(flake.x<0)flake.x=W;}ctx.restore();
+    const near=nearestTarget();$('interactTip').textContent=near?`A · ${near.name||near.id}`:'Avvicinati a un personaggio o a un oggetto e premi AZIONE';
+  }
+
+  function openModal(kind){
+    const modal=$('modal'), content=$('modalContent');content.innerHTML='';
+    if(kind==='inventory'){
+      $('modalKicker').textContent='ZAINO DELL’ELFO';$('modalTitle').textContent='Oggetti raccolti';
+      if(!state.inventory.length){content.innerHTML='<p>Lo zaino è vuoto. Esplora il Polo Nord per trovare oggetti utili.</p>';}
+      state.inventory.forEach(item=>{const row=document.createElement('div');row.className='item-row';row.innerHTML=`<div class="item-icon">${item.icon}</div><div><strong>${item.name}</strong><p>${item.desc}</p></div>`;content.appendChild(row);});
+    }else if(kind==='journal'){
+      $('modalKicker').textContent='APPUNTI DI VIAGGIO';$('modalTitle').textContent='Diario della missione';
+      state.journal.forEach(line=>{const row=document.createElement('div');row.className='journal-line';row.textContent=line;content.appendChild(row);});
+    }else{
+      $('modalKicker').textContent='MAPPA DEL POLO NORD';$('modalTitle').textContent='Luoghi conosciuti';
+      const places=[['Officina di Babbo Natale','Il punto di partenza e il magazzino.'],['Villaggio degli elfi','La forneria, Polpetta e l’ufficio postale.'],['Sentiero della pineta',state.flags.postmanKnows?'La zona in cui Brina ha perso il campanellino.':'Il postino deve ancora indicarti la strada.'],['Deposito delle montagne',state.flags.brinaKnows?'La cassa della spedizione è raggiungibile.':'Brina deve ancora confermare la deviazione.']];
+      places.forEach(([name,desc],i)=>{const row=document.createElement('div');row.className='map-place';row.textContent=`${i+1}. ${name}`;const span=document.createElement('span');span.textContent=desc;row.appendChild(span);content.appendChild(row);});
+    }
+    modal.hidden=false;
+  }
+  $('inventoryBtn').addEventListener('click',()=>openModal('inventory'));
+  $('journalBtn').addEventListener('click',()=>openModal('journal'));
+  $('mapBtn').addEventListener('click',()=>openModal('map'));
+  $('closeModal').addEventListener('click',()=>{$('modal').hidden=true;});
+  $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').hidden=true;});
+
+  // D-pad supports tap and hold on touchscreens.
+  let holdTimer=null;
+  document.querySelectorAll('[data-dir]').forEach(btn=>{
+    const vec={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[btn.dataset.dir];
+    const start=e=>{e.preventDefault();move(...vec);clearInterval(holdTimer);holdTimer=setInterval(()=>move(...vec),105);};
+    const stop=()=>{clearInterval(holdTimer);holdTimer=null;};
+    btn.addEventListener('pointerdown',start);btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);
+  });
+  $('actionBtn').addEventListener('click',interact);
+  window.addEventListener('keydown',e=>{
+    const map={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+    if(map[e.key]){e.preventDefault();move(...map[e.key]);}
+    if(e.key===' '||e.key==='Enter'||e.key==='e'||e.key==='z'){e.preventDefault();interact();}
+    if(e.key==='i'||e.key==='x')openModal('inventory');if(e.key==='c'||e.key==='j')openModal('journal');if(e.key==='m')openModal('map');
+    if(e.key==='Escape'){$('modal').hidden=true;}
+  });
+
+  $('startBtn').addEventListener('click',()=>{$('introOverlay').hidden=true;setArea('village',262,218);lineDialog('Babbo Natale','🎅',['Ah, eccoti! Ho una missione davvero speciale per te, piccolo elfo.','Devi consegnare due regali a Laura: due biglietti per il concerto di Tony2Milly e una maschera da snowboard.','Il primo pacco è pronto. Il secondo risulta ancora in viaggio, ma il registro delle spedizioni è incompleto.','Comincia parlando con Nocciolo in officina. E non sottovalutare gli abitanti del villaggio: qui tutti sanno qualcosa!'],()=>{state.flags.mission=true;addNote('I due regali per Laura sono: i biglietti per Tony2Milly e una maschera da snowboard.');addNote('Il registro delle spedizioni è incompleto: devo parlare con Nocciolo.');});});
+  $('finishBtn').addEventListener('click',()=>{$('finalOverlay').hidden=true;setArea('village',545,205);});
+
+  // Keep the game alive while image assets finish loading.
+  assets.village.onload=draw;assets.workshop.onload=draw;assets.forest.onload=draw;assets.mountain.onload=draw;
+  updateItemCount();$('locationLabel').textContent=areas.workshop.name;draw();
+  setInterval(()=>{if($('introOverlay').hidden&&$('finalOverlay').hidden)draw();},120);
 })();
