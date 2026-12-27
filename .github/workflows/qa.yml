@@ -50,6 +50,7 @@ jobs:
         run: |
           mkdir -p artifacts
           npm run test:browser
+          npm run test:regression
       - name: Upload browser screenshot
         if: always()
         uses: actions/upload-artifact@v4
