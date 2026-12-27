@@ -10,11 +10,16 @@ const assert = require('node:assert/strict');
   await page.waitForSelector('#phaser canvas');
   await page.waitForFunction(() => window.__LAURA_RPG_TEST__?.getPlayer());
   const area = () => page.evaluate(() => window.__LAURA_RPG_TEST__.getArea());
-  const walkExit = async (startX,startY,direction,to) => {
-    const synced = await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.setPlayerPosition(x,y), {x:startX,y:startY});
-    assert.equal(synced.x,startX,'test sprite x must be positioned');
-    assert.equal(synced.y,startY,'test sprite y must be positioned');
-    assert.ok(Number.isFinite(synced.bodyX)&&Number.isFinite(synced.bodyY),'Arcade body must be synchronized to the positioned sprite');
+  const walkExit = async (startX,startY,direction,to,expectedStart=null) => {
+    if (startX === null) {
+      const actualSpawn = await page.evaluate(() => { const p=window.__LAURA_RPG_TEST__.getPlayer(); return {x:p.x,y:p.y}; });
+      assert.deepEqual(actualSpawn, expectedStart, 'scene transition must place the player at the authored spawn');
+    } else {
+      const synced = await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.setPlayerPosition(x,y), {x:startX,y:startY});
+      assert.equal(synced.x,startX,'test sprite x must be positioned');
+      assert.equal(synced.y,startY,'test sprite y must be positioned');
+      assert.ok(Number.isFinite(synced.bodyX)&&Number.isFinite(synced.bodyY),'Arcade body must be synchronized to the positioned sprite');
+    }
     const applied = await page.evaluate(({direction}) => window.__LAURA_RPG_TEST__.setTestMovement(direction,true), {direction});
     assert.deepEqual(applied, direction==='left'?{x:-1,y:0}:direction==='right'?{x:1,y:0}:direction==='up'?{x:0,y:-1}:{x:0,y:1}, 'test movement hook must accept '+direction);
     const expectedVelocity = direction==='left'?-105:direction==='right'?105:direction==='up'?-105:105;
@@ -39,7 +44,7 @@ const assert = require('node:assert/strict');
 
   // Physically walk through every exit using the real Phaser movement/collision loop.
   await walkExit(70,305,'left','village');
-  await walkExit(570,195,'right','forest');
+  await walkExit(null,null,'right','forest',{x:570,y:195});
   await walkExit(570,220,'right','mountain');
   await walkExit(70,205,'left','forest');
   await walkExit(70,205,'left','village');
