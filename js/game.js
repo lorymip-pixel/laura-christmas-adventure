@@ -64,7 +64,23 @@ function interactObject(obj){if(obj.id==='cabinet'){if(S.flags.key&&!S.flags.led
  if(obj.id==='bellspot'){if(!S.flags.bell&&S.flags.postman){say('Tra la neve','🔎',['Qualcosa luccica sotto un ramo. È un piccolo campanellino con un fiocco rosso!'],()=>{S.flags.bell=true;addItem('bell','Campanellino di Brina','Un campanellino della slitta con un fiocco rosso.','🔔');addNote('Ho trovato il campanellino di Brina nella neve.');});}else if(!S.flags.postman)say('Tra la neve','🔎',['Vedi alcune impronte, ma non sai ancora cosa stai cercando. Prima parla con Piuma.']);else say('Tra la neve','🔎',['Il punto in cui hai trovato il campanellino.']);}}
 function interact(){if(S.dialogue||!scene||ui.panel.hidden===false)return;let p=player,nearest=null,npcDist=999,object=null,objectDist=999;for(const a of actors){let d=Phaser.Math.Distance.Between(p.x,p.y,a.x,a.y);if(d<54&&d<npcDist){nearest=a;npcDist=d;}}for(const o of maps[S.area].objects){let d=Phaser.Math.Distance.Between(p.x,p.y,o.x,o.y);if(d<58&&d<objectDist){object=o;objectDist=d;}}if(object&&objectDist<=npcDist){interactObject(object);return;}if(nearest){npcTalk(nearest.npcData);return;}toast('Avvicinati a un personaggio o a un oggetto per interagire.');}
 function transition(to,spawn){S.area=to;scene.loadArea(to,spawn);setQuest();}
-function checkExitTransition(x,y){const ex=maps[S.area].exits.find(e=>x>=e.x&&x<=e.x+e.w&&y>=e.y&&y<=e.y+e.h);if(ex&&!transitionLock){transitionLock=true;transition(ex.to,ex.spawn);return true;}return false;}
+function checkExitTransition(x,y){
+ // Use the player's Arcade body bounds rather than its sprite origin. The
+ // sprite is offset/scaled, and testing only its center made narrow doorways
+ // unreliable on touch devices and at low frame rates.
+ const body=player?.body;
+ const left=body?body.x:x-11, right=body?body.right:x+11;
+ const top=body?body.y:y-6, bottom=body?body.bottom:y+6;
+ const ex=maps[S.area].exits.find(e=>
+   right>=e.x && left<=e.x+e.w && bottom>=e.y && top<=e.y+e.h
+ );
+ if(ex&&!transitionLock){
+   transitionLock=true;
+   transition(ex.to,ex.spawn);
+   return true;
+ }
+ return false;
+}
 class World extends Phaser.Scene{
  constructor(){super('World');}
  preload(){Object.entries(maps).forEach(m=>this.load.image(m[1].bg,'assets/'+m[1].bg+'.png'));['elf','cat','baker','postman','santa'].forEach(k=>this.load.spritesheet(k,'assets/'+k+'.png',{frameWidth:64,frameHeight:72}));}
