@@ -85,5 +85,5 @@ const dirButtons=document.querySelectorAll('[data-move]');dirButtons.forEach(b=>
 $('interact').onclick=interact;window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyZ'){e.preventDefault();interact();}});
 // La consegna finale viene attivata parlando con Laura, presente nel villaggio.
 setup();setQuest();
-if(location.search.includes('test=1'))window.__LAURA_RPG_TEST__={S,maps,interact,npcTalk,interactObject,transition,checkExitTransition,showPanel,closePanel,selectItem,setQuest,closeDialogue,getPlayer:()=>player,getScene:()=>scene,getArea:()=>S.area,update:()=>scene.update(),setTestMovement:(direction,active)=>{const d={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};testMovement=active?(d[direction]||{x:0,y:0}):null;}};
+if(location.search.includes('test=1'))window.__LAURA_RPG_TEST__={S,maps,interact,npcTalk,interactObject,transition,checkExitTransition,showPanel,closePanel,selectItem,setQuest,closeDialogue,getPlayer:()=>player,getScene:()=>scene,getArea:()=>S.area,update:()=>scene.update(),setTestMovement:(direction,active)=>{const d={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};testMovement=active?(d[direction]||{x:0,y:0}):null;return testMovement?{...testMovement}:null;},getTestMovement:()=>testMovement?{...testMovement}:null};
 })();
