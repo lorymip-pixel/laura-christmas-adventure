@@ -81,6 +81,13 @@ class World extends Phaser.Scene{
 }
 function setup(){game=new Phaser.Game({type:Phaser.AUTO,parent:'phaser',width:W,height:H,backgroundColor:'#152039',pixelArt:true,roundPixels:true,physics:{default:'arcade',arcade:{debug:false,gravity:{y:0}}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[World]});}
 // controls
+const gameRoot=$('game-root');
+if(gameRoot){
+  // iOS Safari otherwise treats a long press/drag on the virtual pad as text selection.
+  gameRoot.addEventListener('contextmenu',e=>e.preventDefault());
+  gameRoot.addEventListener('selectstart',e=>e.preventDefault());
+  gameRoot.addEventListener('dragstart',e=>e.preventDefault());
+}
 const dirButtons=document.querySelectorAll('[data-move]');dirButtons.forEach(b=>{const d=b.dataset.move;const set=()=>{moveTouch={x:d==='left'?-1:d==='right'?1:0,y:d==='up'?-1:d==='down'?1:0};};const clear=()=>moveTouch={x:0,y:0};b.addEventListener('pointerdown',e=>{e.preventDefault();set();});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,clear));});
 $('interact').onclick=interact;window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyZ'){e.preventDefault();interact();}});
 // La consegna finale viene attivata parlando con Laura, presente nel villaggio.
