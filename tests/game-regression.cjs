@@ -13,8 +13,16 @@ const assert = require('node:assert/strict');
   const walkExit = async (startX,startY,direction,to) => {
     await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.getPlayer().setPosition(x,y), {x:startX,y:startY});
     await page.locator('[data-move="'+direction+'"]').dispatchEvent('pointerdown');
-    try { await page.waitForFunction(expected => window.__LAURA_RPG_TEST__?.getArea()===expected, to, {timeout:4000}); }
-    finally { await page.locator('[data-move="'+direction+'"]').dispatchEvent('pointerup'); }
+    try {
+      await page.waitForFunction(expected => window.__LAURA_RPG_TEST__?.getArea()===expected, to, {timeout:4000});
+    } catch (error) {
+      const state = await page.evaluate(() => {
+        const t=window.__LAURA_RPG_TEST__, p=t.getPlayer();
+        return {area:t.getArea(),x:p.x,y:p.y,velocity:{x:p.body.velocity.x,y:p.body.velocity.y},touch:document.querySelector('[data-move="left"]')?.outerHTML};
+      });
+      error.message += '\\nExit diagnostic: '+JSON.stringify(state);
+      throw error;
+    } finally { await page.locator('[data-move="'+direction+'"]').dispatchEvent('pointerup'); }
     assert.equal(await area(),to,'walking through exit should transition to '+to);
   };
 
@@ -49,7 +57,7 @@ const assert = require('node:assert/strict');
   });
   assert.equal(await page.evaluate(()=>window.__LAURA_RPG_TEST__.S.flags.final),true);
   assert.deepEqual(errors,[],'no uncaught browser errors during full quest');
-  await browser.close();
+  // Check real viewport coverage in a second context before closing Chromium.
 
   // Check real viewport coverage on phone-sized portrait and landscape screens.
   const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -72,5 +80,6 @@ const assert = require('node:assert/strict');
   assert.equal(landscape.width,landscape.vw);
   assert.ok(landscape.height>=landscape.vh-2);
   await mobile.close();
+  await browser.close();
   console.log('PASS: all exits, full quest, reward, iPhone portrait overlay, landscape viewport, no JS errors');
 })().catch(e=>{console.error(e);process.exit(1);});
