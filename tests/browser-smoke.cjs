@@ -47,8 +47,21 @@ const assert = require('node:assert/strict');
   });
   await page.locator('[data-move="right"]').dispatchEvent('pointerup');
   assert.ok(moved, 'touch movement should move the player');
+  // Verify the mobile orientation gate and immersive landscape layout.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const portraitNotice = await page.locator('.rotate-notice').evaluate(el => getComputedStyle(el).display);
+  assert.notEqual(portraitNotice, 'none', 'portrait phones should be asked to rotate');
+  await page.setViewportSize({ width: 844, height: 390 });
+  const landscapeLayout = await page.locator('#game-root').evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return { width: Math.round(r.width), height: Math.round(r.height), notice: getComputedStyle(document.querySelector('.rotate-notice')).display };
+  });
+  assert.equal(landscapeLayout.width, 844, 'landscape game should fill viewport width');
+  assert.equal(landscapeLayout.height, 390, 'landscape game should fill viewport height');
+  assert.equal(landscapeLayout.notice, 'none', 'rotate notice should disappear in landscape');
+
   assert.deepEqual(errors, [], 'browser should not report uncaught JS errors');
-  console.log('PASS: Phaser runtime, scene, dialogue, journal, touch movement, no page errors');
+  console.log('PASS: Phaser runtime, scene, dialogue, journal, touch movement, mobile landscape layout, no page errors');
   await page.screenshot({ path: 'artifacts/browser-smoke.png', fullPage: true });
   await browser.close();
 })().catch(error => { console.error(error); process.exit(1); });
