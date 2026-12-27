@@ -28,3 +28,7 @@ I controlli automatici sono in `tests/`:
 - `node tests/playtest.cjs`
 
 Il rapporto QA è in `PLAYTEST_REPORT.md`. I test logici usano uno stub Phaser e non sostituiscono il playtest reale su browser e smartphone.
+
+
+## Installazione su iPhone
+Per avviare l'avventura senza la barra degli indirizzi di Safari: apri il sito in Safari, tocca Condividi → Aggiungi alla schermata Home, quindi avvia il gioco dalla nuova icona. Ruota il dispositivo in orizzontale. Safari non permette a una normale scheda web di nascondere la propria interfaccia o bloccare autonomamente la rotazione.
