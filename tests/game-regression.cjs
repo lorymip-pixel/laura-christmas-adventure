@@ -12,13 +12,14 @@ const assert = require('node:assert/strict');
   const area = () => page.evaluate(() => window.__LAURA_RPG_TEST__.getArea());
   const walkExit = async (startX,startY,direction,to) => {
     await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.getPlayer().setPosition(x,y), {x:startX,y:startY});
-    await page.evaluate(({direction}) => window.__LAURA_RPG_TEST__.setTestMovement(direction,true), {direction});
+    const applied = await page.evaluate(({direction}) => window.__LAURA_RPG_TEST__.setTestMovement(direction,true), {direction});
+    assert.deepEqual(applied, direction==='left'?{x:-1,y:0}:direction==='right'?{x:1,y:0}:direction==='up'?{x:0,y:-1}:{x:0,y:1}, 'test movement hook must accept '+direction);
     try {
       await page.waitForFunction(expected => window.__LAURA_RPG_TEST__?.getArea()===expected, to, {timeout:4000});
     } catch (error) {
       const state = await page.evaluate(() => {
         const t=window.__LAURA_RPG_TEST__, p=t.getPlayer();
-        return {area:t.getArea(),x:p.x,y:p.y,velocity:{x:p.body.velocity.x,y:p.body.velocity.y},flags:t.S.flags};
+        return {area:t.getArea(),x:p.x,y:p.y,velocity:{x:p.body.velocity.x,y:p.body.velocity.y},testMovement:t.getTestMovement(),flags:t.S.flags};
       });
       throw new Error('Exit '+direction+' to '+to+' failed: '+JSON.stringify(state)+'; '+error.message);
     } finally { await page.evaluate(() => window.__LAURA_RPG_TEST__.setTestMovement('left',false)); }
