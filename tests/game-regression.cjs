@@ -99,6 +99,44 @@ const assert = require('node:assert/strict');
   assert.equal(landscape.notice,'none');
   assert.equal(landscape.width,landscape.vw);
   assert.ok(landscape.height>=landscape.vh-2);
+
+  // Touch pad: ensure compact controls are visible, suppress iOS copy selection,
+  // and move the actual Phaser player via a held pointer on a landscape phone viewport.
+  await mobile.waitForFunction(() => window.__LAURA_RPG_TEST__?.getPlayer());
+  const touchPad=await mobile.locator('[data-move="right"]').evaluate(el=>({
+    display:getComputedStyle(document.querySelector('.mobile-controls')).display,
+    width:Math.round(el.getBoundingClientRect().width),
+    userSelect:getComputedStyle(el).userSelect,
+    webkitUserSelect:getComputedStyle(el).webkitUserSelect,
+    webkitTouchCallout:getComputedStyle(el).webkitTouchCallout,
+    touchAction:getComputedStyle(el).touchAction
+  }));
+  assert.equal(touchPad.display,'flex','touch pad must be visible in landscape');
+  assert.ok(touchPad.width<=32,'touch arrows must remain compact');
+  assert.equal(touchPad.userSelect,'none');
+  assert.equal(touchPad.webkitUserSelect,'none');
+  assert.equal(touchPad.webkitTouchCallout,'none');
+  assert.equal(touchPad.touchAction,'none');
+  const beforeTouch=await mobile.evaluate(()=>window.__LAURA_RPG_TEST__.getPlayer().x);
+  await mobile.locator('[data-move="right"]').dispatchEvent('pointerdown',{pointerId:1,pointerType:'touch',isPrimary:true,button:0});
+  await mobile.waitForTimeout(300);
+  await mobile.locator('[data-move="right"]').dispatchEvent('pointerup',{pointerId:1,pointerType:'touch',isPrimary:true,button:0});
+  const afterTouch=await mobile.evaluate(()=>window.__LAURA_RPG_TEST__.getPlayer().x);
+  assert.ok(afterTouch>beforeTouch,'held touch arrow must move the Phaser player');
+
+  // PWA metadata and safe-area declarations are checked without pretending this
+  // browser context is an installed iOS Home Screen app or a physical iPhone.
+  const pwa=await mobile.evaluate(async()=>{
+    const manifestLink=document.querySelector('link[rel="manifest"]');
+    const manifest=await (await fetch(manifestLink.href)).json();
+    const css=[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join('\\n')}catch{return ''}}).join('\\n');
+    return {viewport:document.querySelector('meta[name="viewport"]').content,display:manifest.display,orientation:manifest.orientation,icon:manifest.icons?.[0]?.src,hasSafeArea:/env\\(safe-area-inset-(top|right|bottom|left)/.test(css)};
+  });
+  assert.match(pwa.viewport,/viewport-fit=cover/);
+  assert.equal(pwa.display,'standalone');
+  assert.equal(pwa.orientation,'landscape');
+  assert.ok(pwa.icon,'manifest must declare an app icon');
+  assert.ok(pwa.hasSafeArea,'landscape layout must account for all safe-area insets');
   await mobile.close();
   await browser.close();
   console.log('PASS: all exits, full quest, reward, iPhone portrait overlay, landscape viewport, no JS errors');
