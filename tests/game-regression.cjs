@@ -12,8 +12,7 @@ const assert = require('node:assert/strict');
   const area = () => page.evaluate(() => window.__LAURA_RPG_TEST__.getArea());
   const walkExit = async (startX,startY,direction,to) => {
     await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.getPlayer().setPosition(x,y), {x:startX,y:startY});
-    const key = ({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'})[direction];
-    await page.keyboard.down(key);
+    await page.evaluate(({direction}) => window.__LAURA_RPG_TEST__.setTestMovement(direction,true), {direction});
     try {
       await page.waitForFunction(expected => window.__LAURA_RPG_TEST__?.getArea()===expected, to, {timeout:4000});
     } catch (error) {
@@ -22,7 +21,7 @@ const assert = require('node:assert/strict');
         return {area:t.getArea(),x:p.x,y:p.y,velocity:{x:p.body.velocity.x,y:p.body.velocity.y},flags:t.S.flags};
       });
       throw new Error('Exit '+direction+' to '+to+' failed: '+JSON.stringify(state)+'; '+error.message);
-    } finally { await page.keyboard.up(key); }
+    } finally { await page.evaluate(() => window.__LAURA_RPG_TEST__.setTestMovement('left',false)); }
     assert.equal(await area(),to,'walking through exit should transition to '+to);
   };
 
