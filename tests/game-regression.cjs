@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
     await page.waitForTimeout(120);
     const observedVelocity = await page.evaluate(() => {
       const p=window.__LAURA_RPG_TEST__.getPlayer();
-      return {x:p.body.velocity.x,y:p.body.velocity.y,body:{left:p.body.left,right:p.body.right,top:p.body.top,bottom:p.body.bottom}};
+      return {x:p.body.velocity.x,y:p.body.velocity.y,body:{left:p.body.left,right:p.body.right,top:p.body.top,bottom:p.body.bottom},runtime:window.__LAURA_RPG_TEST__.getRuntimeState()};
     });
     assert.equal(direction==='left'||direction==='right'?observedVelocity.x:observedVelocity.y,expectedVelocity,
       'Phaser Arcade collision resolution must preserve requested movement '+direction+'; observed '+JSON.stringify(observedVelocity));
