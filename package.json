@@ -1,0 +1,13 @@
+{
+  "name": "laura-christmas-adventure",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser smoke-test tooling for Laura Christmas Adventure",
+  "scripts": {
+    "check:js": "node --check js/game.js",
+    "test:browser": "node tests/browser-smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
