@@ -1,0 +1,11 @@
+{
+  "name":"La consegna dei due regali",
+  "short_name":"Laura Adventure",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"landscape",
+  "background_color":"#101a2d",
+  "theme_color":"#101a2d",
+  "icons":[{"src":"assets/app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
