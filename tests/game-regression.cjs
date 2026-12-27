@@ -14,6 +14,14 @@ const assert = require('node:assert/strict');
     await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.getPlayer().setPosition(x,y), {x:startX,y:startY});
     const applied = await page.evaluate(({direction}) => window.__LAURA_RPG_TEST__.setTestMovement(direction,true), {direction});
     assert.deepEqual(applied, direction==='left'?{x:-1,y:0}:direction==='right'?{x:1,y:0}:direction==='up'?{x:0,y:-1}:{x:0,y:1}, 'test movement hook must accept '+direction);
+    const expectedVelocity = direction==='left'?-105:direction==='right'?105:direction==='up'?-105:105;
+    await page.waitForTimeout(120);
+    const observedVelocity = await page.evaluate(() => {
+      const p=window.__LAURA_RPG_TEST__.getPlayer();
+      return {x:p.body.velocity.x,y:p.body.velocity.y,body:{left:p.body.left,right:p.body.right,top:p.body.top,bottom:p.body.bottom}};
+    });
+    assert.equal(direction==='left'||direction==='right'?observedVelocity.x:observedVelocity.y,expectedVelocity,
+      'Phaser Arcade collision resolution must preserve requested movement '+direction+'; observed '+JSON.stringify(observedVelocity));
     try {
       await page.waitForFunction(expected => window.__LAURA_RPG_TEST__?.getArea()===expected, to, {timeout:4000});
     } catch (error) {
