@@ -109,7 +109,7 @@ const assert = require('node:assert/strict');
     userSelect:getComputedStyle(el).userSelect,
     webkitUserSelect:getComputedStyle(el).webkitUserSelect,
     touchAction:getComputedStyle(el).touchAction,
-    calloutRule:fetch(document.querySelector('link[rel="stylesheet"]').href).then(r=>r.text()).then(css=>/#game-root(?:\s*,\s*#game-root\s*\*)?\s*\{[^}]*-webkit-touch-callout\s*:\s*none\s*;/s.test(css)&&/#game-root\s+button\s*\{[^}]*-webkit-touch-callout\s*:\s*none\s*;/s.test(css))
+    calloutRule:await fetch(document.querySelector('link[rel="stylesheet"]').href).then(r=>r.text()).then(css=>/#game-root(?:\s*,\s*#game-root\s*\*)?\s*\{[^}]*-webkit-touch-callout\s*:\s*none\s*;/s.test(css)&&/#game-root\s+button\s*\{[^}]*-webkit-touch-callout\s*:\s*none\s*;/s.test(css))
   }));
   assert.equal(touchPad.display,'flex','touch pad must be visible in landscape');
   assert.ok(touchPad.width<=32,'touch arrows must remain compact');
