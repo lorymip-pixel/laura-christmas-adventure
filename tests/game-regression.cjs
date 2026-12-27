@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
 
   // Physically walk through every exit using the real Phaser movement/collision loop.
   await walkExit(70,305,'left','village');
-  await walkExit(570,205,'right','forest');
+  await walkExit(570,195,'right','forest');
   await walkExit(570,220,'right','mountain');
   await walkExit(70,205,'left','forest');
   await walkExit(70,205,'left','village');
