@@ -130,7 +130,7 @@ const assert = require('node:assert/strict');
     const manifestLink=document.querySelector('link[rel="manifest"]');
     const manifest=await (await fetch(manifestLink.href)).json();
     const css=[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join('\\n')}catch{return ''}}).join('\\n');
-    return {viewport:document.querySelector('meta[name="viewport"]').content,display:manifest.display,orientation:manifest.orientation,icon:manifest.icons?.[0]?.src,hasSafeArea:/env\\(safe-area-inset-(top|right|bottom|left)/.test(css)};
+    return {viewport:document.querySelector('meta[name="viewport"]').content,display:manifest.display,orientation:manifest.orientation,icon:manifest.icons?.[0]?.src,hasSafeArea:/env\(safe-area-inset-(top|right|bottom|left)/.test(css)};
   });
   assert.match(pwa.viewport,/viewport-fit=cover/);
   assert.equal(pwa.display,'standalone');
