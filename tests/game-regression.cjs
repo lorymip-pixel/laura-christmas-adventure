@@ -11,7 +11,8 @@ const assert = require('node:assert/strict');
   await page.waitForFunction(() => window.__LAURA_RPG_TEST__?.getPlayer());
   const area = () => page.evaluate(() => window.__LAURA_RPG_TEST__.getArea());
   const walkExit = async (startX,startY,direction,to) => {
-    await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.getPlayer().setPosition(x,y), {x:startX,y:startY});
+    const synced = await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.setPlayerPosition(x,y), {x:startX,y:startY});
+    assert.deepEqual({x:synced.x,y:synced.y,bodyX:synced.bodyX,bodyY:synced.bodyY},{x:startX,y:startY,bodyX:startX,bodyY:startY},'test teleport must synchronize the Arcade body before walking');
     const applied = await page.evaluate(({direction}) => window.__LAURA_RPG_TEST__.setTestMovement(direction,true), {direction});
     assert.deepEqual(applied, direction==='left'?{x:-1,y:0}:direction==='right'?{x:1,y:0}:direction==='up'?{x:0,y:-1}:{x:0,y:1}, 'test movement hook must accept '+direction);
     const expectedVelocity = direction==='left'?-105:direction==='right'?105:direction==='up'?-105:105;
