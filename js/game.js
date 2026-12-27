@@ -11,7 +11,7 @@ const maps={
  forest:{name:'Pineta innevata',bg:'forest',spawn:{x:80,y:215},npcs:[{id:'brina',x:520,y:215,kind:'elf',frame:7,name:'Brina, elfa corriere',portrait:'🧝‍♀️'}],walls:[[0,0,640,180],[0,285,640,115],[285,180,70,25],[285,260,70,25]],exits:[{x:0,y:190,w:25,h:70,to:'village',spawn:{x:580,y:210}},{x:610,y:190,w:25,h:70,to:'mountain',spawn:{x:55,y:215}}],objects:[{id:'bellspot',x:385,y:225,label:'Qualcosa brilla nella neve'}]},
  mountain:{name:'Deposito della montagna',bg:'mountain',spawn:{x:70,y:210},npcs:[{id:'depot',x:450,y:200,kind:'postman',frame:1,name:'Custode del deposito',portrait:'📦'}],walls:[[0,0,640,145],[0,245,640,155],[565,145,75,100]],exits:[{x:0,y:170,w:25,h:70,to:'forest',spawn:{x:580,y:215}}],objects:[]}
 };
-let game,scene,player,keys,actors=[],objectActors=[],wallGroup,areaImage,moveTouch={x:0,y:0},mapColliders=[],transitionLock=false;
+let game,scene,player,keys,actors=[],objectActors=[],wallGroup,areaImage,moveTouch={x:0,y:0},testMovement=null,mapColliders=[],transitionLock=false;
 function addNote(t){if(!S.journal.includes(t))S.journal.push(t);}
 function addItem(id,name,desc,icon){if(!S.inventory.some(i=>i.id===id)){S.inventory.push({id,name,desc,icon});toast(`Hai ottenuto: ${name}`);}}
 let toastTimer;
@@ -75,7 +75,7 @@ class World extends Phaser.Scene{
  maps[id].npcs.forEach(n=>{let s=this.physics.add.sprite(n.x,n.y,n.kind,n.frame).setScale(n.kind==='cat'?.72:.72).setDepth(n.y+20);s.body.setSize(n.kind==='cat'?22:22,12).setOffset(21,57);s.body.setImmovable(true);s.data=n;actors.push(s);mapColliders.push(this.physics.add.collider(player,s));});
  maps[id].objects.forEach(o=>{let z=this.add.zone(o.x,o.y,42,38);z.data=o;objectActors.push({x:o.x,y:o.y,data:o,marker:null,destroy:()=>z.destroy()});});
  this.cameras.main.startFollow(player,true,.12,.12);this.cameras.main.setZoom(1);$('sceneName')?.replaceChildren(document.createTextNode(maps[id].name));if($('exitHint'))$('exitHint').hidden=id!=='workshop';}
- update(){if(!player||S.dialogue||!ui.panel.hidden){player?.setVelocity(0);return;}let x=0,y=0;if(keys.LEFT.isDown||keys.A.isDown||moveTouch.x<0)x=-1;if(keys.RIGHT.isDown||keys.D.isDown||moveTouch.x>0)x=1;if(keys.UP.isDown||keys.W.isDown||moveTouch.y<0)y=-1;if(keys.DOWN.isDown||keys.S.isDown||moveTouch.y>0)y=1;if(x&&y){x*=.707;y*=.707;}player.setVelocity(x*105,y*105);if(x||y){let dir=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');player.anims.play('elf-'+dir,true);S.walk={x,y};}else{player.anims.stop();let dir=Math.abs(S.walk.x)>Math.abs(S.walk.y)?(S.walk.x<0?'left':'right'):(S.walk.y<0?'up':'down');player.setFrame(({down:1,left:4,right:7,up:10})[dir]);}
+ update(){if(!player||S.dialogue||!ui.panel.hidden){player?.setVelocity(0);return;}let x=0,y=0;if(testMovement){x=testMovement.x;y=testMovement.y;}else{if(keys.LEFT.isDown||keys.A.isDown||moveTouch.x<0)x=-1;if(keys.RIGHT.isDown||keys.D.isDown||moveTouch.x>0)x=1;if(keys.UP.isDown||keys.W.isDown||moveTouch.y<0)y=-1;if(keys.DOWN.isDown||keys.S.isDown||moveTouch.y>0)y=1;}if(x&&y){x*=.707;y*=.707;}player.setVelocity(x*105,y*105);if(x||y){let dir=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');player.anims.play('elf-'+dir,true);S.walk={x,y};}else{player.anims.stop();let dir=Math.abs(S.walk.x)>Math.abs(S.walk.y)?(S.walk.x<0?'left':'right'):(S.walk.y<0?'up':'down');player.setFrame(({down:1,left:4,right:7,up:10})[dir]);}
  if(checkExitTransition(player.x,player.y))return;
  player.setDepth(player.y+30);actors.forEach(a=>{if(a.setDepth)a.setDepth(a.y+30);});}
 }
@@ -85,5 +85,5 @@ const dirButtons=document.querySelectorAll('[data-move]');dirButtons.forEach(b=>
 $('interact').onclick=interact;window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyZ'){e.preventDefault();interact();}});
 // La consegna finale viene attivata parlando con Laura, presente nel villaggio.
 setup();setQuest();
-if(location.search.includes('test=1'))window.__LAURA_RPG_TEST__={S,maps,interact,npcTalk,interactObject,transition,checkExitTransition,showPanel,closePanel,selectItem,setQuest,closeDialogue,getPlayer:()=>player,getScene:()=>scene,getArea:()=>S.area,update:()=>scene.update(),setTestMovement:(direction,active)=>{const d={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};moveTouch=active?(d[direction]||{x:0,y:0}):{x:0,y:0};}};
+if(location.search.includes('test=1'))window.__LAURA_RPG_TEST__={S,maps,interact,npcTalk,interactObject,transition,checkExitTransition,showPanel,closePanel,selectItem,setQuest,closeDialogue,getPlayer:()=>player,getScene:()=>scene,getArea:()=>S.area,update:()=>scene.update(),setTestMovement:(direction,active)=>{const d={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};testMovement=active?(d[direction]||{x:0,y:0}):null;}};
 })();
