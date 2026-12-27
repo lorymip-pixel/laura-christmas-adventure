@@ -6,14 +6,15 @@
 
 /* iPhone: guide the player to rotate, then use the whole landscape viewport. */
 .rotate-notice{display:none}
-@media (orientation:portrait) and (max-width:900px){
-  .rotate-notice{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#101a2d;color:#f7edcf}
+@media (orientation:portrait) and (max-width:1024px){
+  html,body{overflow:hidden!important;min-height:100%!important;height:100%!important}
+  .rotate-notice{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147483647!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#101a2d;color:#f7edcf}
   .rotate-notice strong{font:12px 'Press Start 2P';line-height:1.8;color:#f3cb7c}
   .rotate-notice p{margin:0;font-size:15px}
   .rotate-phone{position:relative;font-size:64px;line-height:1;color:#f7edcf;transform:rotate(90deg);margin:8px 0 18px}
   .rotate-phone span{position:absolute;font:26px sans-serif;right:-25px;top:-8px;color:#e7bd72}
 }
-@media (orientation:landscape) and (max-height:600px) and (max-width:950px){
+@media (orientation:landscape) and (max-height:650px) and (max-width:1100px){
   html,body{width:100%;height:100%;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#101a2d;overscroll-behavior:none}
   .wrap,.game-shell{width:100%;max-width:none;height:100%;height:100dvh;margin:0;padding:0;border:0;box-shadow:none;background:#101a2d}
   .mast,.game-head,.game-shell>footer{display:none}
@@ -30,4 +31,10 @@
   .dialogue p{font-size:12px}
   .panel{inset:8% 18%;padding:14px}
   .toast{top:48px;max-width:70%;white-space:normal;text-align:center}
+}
+
+/* Visible, forgiving workshop exit and robust iPhone viewport sizing. */
+.exit-hint{position:absolute;left:7px;top:72%;z-index:5;padding:6px 8px;background:#17233ee8;border:2px solid #e7bd72;color:#fff0cd;font:7px 'Press Start 2P';pointer-events:none;text-shadow:1px 1px #000}
+@media (orientation:landscape) and (max-height:650px) and (max-width:1100px){
+  .exit-hint{left:max(8px,env(safe-area-inset-left));top:70%;font-size:7px}
 }
