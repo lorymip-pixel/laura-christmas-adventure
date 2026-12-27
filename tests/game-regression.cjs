@@ -103,7 +103,7 @@ const assert = require('node:assert/strict');
   // Touch pad: ensure compact controls are visible, suppress iOS copy selection,
   // and move the actual Phaser player via a held pointer on a landscape phone viewport.
   await mobile.waitForFunction(() => window.__LAURA_RPG_TEST__?.getPlayer());
-  const touchPad=await mobile.locator('[data-move="right"]').evaluate(el=>({
+  const touchPad=await mobile.locator('[data-move="right"]').evaluate(async el=>({
     display:getComputedStyle(document.querySelector('.mobile-controls')).display,
     width:Math.round(el.getBoundingClientRect().width),
     userSelect:getComputedStyle(el).userSelect,
