@@ -14,6 +14,8 @@ const assert = require('node:assert/strict');
     if (startX === null) {
       const actualSpawn = await page.evaluate(() => { const t=window.__LAURA_RPG_TEST__,p=t.getPlayer(); return {sprite:{x:p.x,y:p.y},body:{x:p.body.x,y:p.body.y,left:p.body.left,right:p.body.right,top:p.body.top,bottom:p.body.bottom},area:t.getArea(),lastLoad:t.getLastAreaLoad(),loadErrors:t.getAreaLoadErrors()}; });
       assert.deepEqual(actualSpawn.sprite, expectedStart, 'scene transition must place the player at the authored spawn; diagnostics: '+JSON.stringify(actualSpawn));
+      const stopped=await page.evaluate(()=>{const t=window.__LAURA_RPG_TEST__,p=t.getPlayer();return {movement:t.getTestMovement(),vx:p.body.velocity.x,vy:p.body.velocity.y};});
+      assert.deepEqual(stopped,{movement:null,vx:0,vy:0},'scene transition must cancel held movement and stop the player');
     } else {
       const synced = await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.setPlayerPosition(x,y), {x:startX,y:startY});
       assert.equal(synced.x,startX,'test sprite x must be positioned');
