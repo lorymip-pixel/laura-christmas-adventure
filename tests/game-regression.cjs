@@ -45,7 +45,9 @@ const assert = require('node:assert/strict');
   };
 
   // Every NPC sprite must keep Phaser's DataManager intact; scene cleanup calls destroy() on these sprites.\n  const npcDataIntegrity=await page.evaluate(()=>window.__LAURA_RPG_TEST__.getActors().every(a=>a.data&&typeof a.data.destroy==='function'&&a.npcData&&typeof a.npcData.id==='string'));\n  assert.ok(npcDataIntegrity,'NPC metadata must not overwrite Phaser GameObject.data / DataManager');\n\n  // Physically walk through every exit using the real Phaser movement/collision loop.
-  await walkExit(70,305,'left','village');
+  // Begin outside the doorway's body-overlap trigger: x=70 already overlaps
+  // the exit with the player's 22px Arcade body and would transition before moving.
+  await walkExit(90,305,'left','village');
   await walkExit(null,null,'right','forest',{x:570,y:195});
   await walkExit(570,220,'right','mountain');
   await walkExit(70,205,'left','forest');
