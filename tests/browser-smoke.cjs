@@ -27,8 +27,11 @@ const assert = require('node:assert/strict');
   await page.waitForFunction(() => !document.querySelector('#dialogue').hidden);
   assert.match(await page.locator('#speaker').innerText(), /Babbo Natale/);
   assert.match(await page.locator('#line').innerText(), /consegna molto speciale/i);
-  await page.locator('#advance').click();
-  assert.ok(await page.locator('#dialogue').isVisible());
+  // Close the complete multi-line dialogue before testing movement; an open
+  // dialogue intentionally pauses the game loop and blocks player movement.
+  while (await page.locator('#dialogue').isVisible()) {
+    await page.locator('#advance').click();
+  }
 
   // HUD panels and mobile controls must be wired and visible.
   await page.locator('[data-panel="journal"]').click();
