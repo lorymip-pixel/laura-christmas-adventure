@@ -12,17 +12,17 @@ const assert = require('node:assert/strict');
   const area = () => page.evaluate(() => window.__LAURA_RPG_TEST__.getArea());
   const walkExit = async (startX,startY,direction,to) => {
     await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.getPlayer().setPosition(x,y), {x:startX,y:startY});
-    await page.locator('[data-move="'+direction+'"]').dispatchEvent('pointerdown');
+    const key = ({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'})[direction];
+    await page.keyboard.down(key);
     try {
       await page.waitForFunction(expected => window.__LAURA_RPG_TEST__?.getArea()===expected, to, {timeout:4000});
     } catch (error) {
       const state = await page.evaluate(() => {
         const t=window.__LAURA_RPG_TEST__, p=t.getPlayer();
-        return {area:t.getArea(),x:p.x,y:p.y,velocity:{x:p.body.velocity.x,y:p.body.velocity.y},touch:document.querySelector('[data-move="left"]')?.outerHTML};
+        return {area:t.getArea(),x:p.x,y:p.y,velocity:{x:p.body.velocity.x,y:p.body.velocity.y},flags:t.S.flags};
       });
-      error.message += '\\nExit diagnostic: '+JSON.stringify(state);
-      throw error;
-    } finally { await page.locator('[data-move="'+direction+'"]').dispatchEvent('pointerup'); }
+      throw new Error('Exit '+direction+' to '+to+' failed: '+JSON.stringify(state)+'; '+error.message);
+    } finally { await page.keyboard.up(key); }
     assert.equal(await area(),to,'walking through exit should transition to '+to);
   };
 
