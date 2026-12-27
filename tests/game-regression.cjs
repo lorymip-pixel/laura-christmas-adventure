@@ -108,14 +108,16 @@ const assert = require('node:assert/strict');
     width:Math.round(el.getBoundingClientRect().width),
     userSelect:getComputedStyle(el).userSelect,
     webkitUserSelect:getComputedStyle(el).webkitUserSelect,
-    webkitTouchCallout:getComputedStyle(el).webkitTouchCallout,
-    touchAction:getComputedStyle(el).touchAction
+    touchAction:getComputedStyle(el).touchAction,
+    calloutRule:[...document.styleSheets].some(sheet=>{try{return [...sheet.cssRules].some(rule=>rule.style?.getPropertyValue('-webkit-touch-callout')==='none')}catch{return false}})
   }));
   assert.equal(touchPad.display,'flex','touch pad must be visible in landscape');
   assert.ok(touchPad.width<=32,'touch arrows must remain compact');
   assert.equal(touchPad.userSelect,'none');
   assert.equal(touchPad.webkitUserSelect,'none');
-  assert.equal(touchPad.webkitTouchCallout,'none');
+  // Chromium does not expose this iOS-only property through computed style;
+  // inspect the authored CSS declaration without claiming real Safari coverage.
+  assert.ok(touchPad.calloutRule,'game stylesheet must disable the iOS WebKit touch callout');
   assert.equal(touchPad.touchAction,'none');
   const beforeTouch=await mobile.evaluate(()=>window.__LAURA_RPG_TEST__.getPlayer().x);
   await mobile.locator('[data-move="right"]').dispatchEvent('pointerdown',{pointerId:1,pointerType:'touch',isPrimary:true,button:0});
