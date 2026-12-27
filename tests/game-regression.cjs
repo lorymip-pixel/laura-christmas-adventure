@@ -81,7 +81,7 @@ const assert = require('node:assert/strict');
 
   // Check real viewport coverage on phone-sized portrait and landscape screens.
   const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  await mobile.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
+  await mobile.goto('http://127.0.0.1:4173/?test=1',{waitUntil:'networkidle'});
   const portrait=await mobile.locator('.rotate-notice').evaluate(el=>{
     const r=el.getBoundingClientRect(),s=getComputedStyle(el);
     return {display:s.display,position:s.position,width:Math.round(r.width),height:Math.round(r.height),vw:innerWidth,vh:innerHeight};
