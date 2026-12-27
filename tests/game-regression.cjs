@@ -10,18 +10,21 @@ const assert = require('node:assert/strict');
   await page.waitForSelector('#phaser canvas');
   await page.waitForFunction(() => window.__LAURA_RPG_TEST__?.getPlayer());
   const area = () => page.evaluate(() => window.__LAURA_RPG_TEST__.getArea());
-  const exit = async (x,y,to) => {
-    await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.checkExitTransition(x,y), {x,y});
-    assert.equal(await area(), to, 'exit should transition to '+to);
+  const walkExit = async (startX,startY,direction,to) => {
+    await page.evaluate(({x,y}) => window.__LAURA_RPG_TEST__.getPlayer().setPosition(x,y), {x:startX,y:startY});
+    await page.locator('[data-move="'+direction+'"]').dispatchEvent('pointerdown');
+    try { await page.waitForFunction(expected => window.__LAURA_RPG_TEST__?.getArea()===expected, to, {timeout:4000}); }
+    finally { await page.locator('[data-move="'+direction+'"]').dispatchEvent('pointerup'); }
+    assert.equal(await area(),to,'walking through exit should transition to '+to);
   };
 
-  // Traverse every exit in both directions, including the workshop door.
-  await exit(30,300,'village');
-  await exit(620,205,'forest');
-  await exit(620,220,'mountain');
-  await exit(20,205,'forest');
-  await exit(20,205,'village');
-  await exit(20,205,'workshop');
+  // Physically walk through every exit using the real Phaser movement/collision loop.
+  await walkExit(70,305,'left','village');
+  await walkExit(570,205,'right','forest');
+  await walkExit(570,220,'right','mountain');
+  await walkExit(70,205,'left','forest');
+  await walkExit(70,205,'left','village');
+  await walkExit(70,205,'left','workshop');
   assert.equal(await page.locator('#sceneName').innerText(),'Officina di Babbo Natale');
 
   // Complete the quest through the same NPC, item, object and dialogue handlers.
