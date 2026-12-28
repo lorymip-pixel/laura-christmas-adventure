@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Browser smoke-test tooling for Laura Christmas Adventure",
   "scripts": {
-    "check:js": "node --check js/game.js",
+    "check:js": "node --check js/game.js && node --check tests/browser-smoke.cjs && node --check tests/game-regression.cjs",
     "test:browser": "node tests/browser-smoke.cjs",
     "test:regression": "node tests/game-regression.cjs"
   },

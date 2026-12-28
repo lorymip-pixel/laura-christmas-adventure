@@ -38,3 +38,16 @@
 @media (orientation:landscape) and (max-height:650px) and (max-width:1100px){
   .exit-hint{left:max(8px,env(safe-area-inset-left));top:70%;font-size:7px}
 }
+
+
+/* Touch controls must never trigger iOS text selection/copy callouts. Keep them visually quiet. */
+#game-root,#game-root *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game-root{touch-action:pan-x pan-y;overscroll-behavior:none}
+#game-root button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mobile-controls{opacity:.62;transition:opacity .15s ease;gap:12px}
+.mobile-controls:active,.mobile-controls:focus-within{opacity:1}
+.pad{grid-template:repeat(2,29px)/repeat(3,29px);gap:3px}
+.pad button{width:29px;height:29px;padding:0;background:#17233d99;border:1px solid #d4ad6a99;color:#fff0cddd;font-size:12px;box-shadow:0 1px 2px #0005}
+#interact{width:48px;height:48px;font-size:15px;box-shadow:0 2px #642d34}
+#interact small{font-size:5px}
+@media (orientation:landscape) and (max-height:650px) and (max-width:1100px){.mobile-controls{bottom:max(7px,env(safe-area-inset-bottom))}.pad{grid-template:repeat(2,29px)/repeat(3,29px)}#interact{width:48px;height:48px}}
