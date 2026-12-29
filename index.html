@@ -32,8 +32,8 @@
       <div id="qr-mode-controls" class="qr-mode-controls">
         <p class="field-label">Modalità di assegnazione</p>
         <div class="qr-mode-buttons">
-          <button type="button" id="qr-shared-choice" class="button button-secondary">Un solo telefono</button>
-          <button type="button" id="qr-online-choice" class="button button-secondary">Un QR per tutti</button>
+          <button type="button" id="qr-shared-choice" class="button button-secondary" onclick="document.getElementById('qr-organizer-panel').hidden=true;document.getElementById('start-button').hidden=false;document.getElementById('start-button').textContent='Inizia assegnazione →';">Un solo telefono</button>
+          <button type="button" id="qr-online-choice" class="button button-secondary" onclick="document.getElementById('qr-organizer-panel').hidden=false;document.getElementById('start-button').hidden=true;document.getElementById('qr-organizer-pin').focus();">Un QR per tutti</button>
         </div>
         <p class="field-help">Con il QR ogni partecipante usa il proprio telefono. Il bilanciamento delle fazioni è mantenuto da Supabase.</p>
         <div id="qr-organizer-panel" hidden>
