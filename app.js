@@ -150,10 +150,12 @@
   }
   function populateCounts() {
     const select = $('player-count');
-    for (let n = 5; n <= 25; n++) {
-      const option = document.createElement('option');
-      option.value = String(n); option.textContent = String(n);
-      select.append(option);
+    if (select.options.length === 0) {
+      for (let n = 5; n <= 25; n++) {
+        const option = document.createElement('option');
+        option.value = String(n); option.textContent = String(n);
+        select.append(option);
+      }
     }
     select.value = '25';
     updatePreview();
