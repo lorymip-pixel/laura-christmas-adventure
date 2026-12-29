@@ -29,6 +29,21 @@
       <label class="field-label" for="player-names">Nomi dei partecipanti <span>(facoltativo)</span></label>
       <textarea id="player-names" rows="5" maxlength="1000" placeholder="Un nome per riga&#10;Es.&#10;Alessandro&#10;Giulia&#10;Marco"></textarea>
       <p class="field-help">Se lasci vuoto un nome, useremo “Giocatore 1”, “Giocatore 2” e così via.</p>
+      <div id="qr-mode-controls" class="qr-mode-controls">
+        <p class="field-label">Modalità di assegnazione</p>
+        <div class="qr-mode-buttons">
+          <button type="button" id="qr-shared-choice" class="button button-secondary">Un solo telefono</button>
+          <button type="button" id="qr-online-choice" class="button button-secondary">Un QR per tutti</button>
+        </div>
+        <p class="field-help">Con il QR ogni partecipante usa il proprio telefono. Il bilanciamento delle fazioni è mantenuto da Supabase.</p>
+        <div id="qr-organizer-panel" hidden>
+          <label class="field-label" for="qr-organizer-pin">PIN organizzatore</label>
+          <input id="qr-organizer-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN configurato nel SQL Editor">
+          <button type="button" id="qr-create-game" class="button button-primary">Crea partita e genera QR →</button>
+          <p class="field-help">La nuova partita sostituisce quella precedente e ne elimina le assegnazioni.</p>
+          <p id="qr-setup-error" class="error-message" hidden></p>
+        </div>
+      </div>
       <button id="start-button" class="button button-primary">Inizia assegnazione <span aria-hidden="true">→</span></button>
       <p class="privacy-note"><span aria-hidden="true">◈</span> Le fazioni restano solo in memoria su questo dispositivo. Nessun account, server o elenco pubblico.</p>
     </section>
@@ -57,9 +72,9 @@ const URL_BASE='https://vtqnnuxcufdvqzwmgfct.supabase.co';
 const KEY='sb_publishable_rT5p8__FUpQalpPrkLArpw_q9b1_PUk';
 const $=id=>document.getElementById(id);
 const setup=$('setup-screen');
-const mode=document.createElement('div');mode.className='qr-mode-controls';
-mode.innerHTML='<p class="field-label">Modalità di assegnazione</p><div class="qr-mode-buttons"><button type="button" id="qr-shared-choice" class="button button-secondary">Un solo telefono</button><button type="button" id="qr-online-choice" class="button button-secondary">Un QR per tutti</button></div><p class="field-help">Con il QR ogni partecipante usa il proprio telefono. Il bilanciamento delle fazioni è mantenuto da Supabase.</p><div id="qr-organizer-panel" hidden><label class="field-label" for="qr-organizer-pin">PIN organizzatore</label><input id="qr-organizer-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN configurato nel SQL Editor"><button type="button" id="qr-create-game" class="button button-primary">Crea partita e genera QR →</button><p class="field-help">La nuova partita sostituisce quella precedente e ne elimina le assegnazioni.</p><p id="qr-setup-error" class="error-message" hidden></p></div>';
-const start=$('start-button');start.hidden=true;setup.insertBefore(mode,start);
+const mode=$('qr-mode-controls');
+const start=$('start-button');
+start.hidden=true;
 const qrScreen=document.createElement('section');qrScreen.id='qr-organizer-screen';qrScreen.className='screen';qrScreen.hidden=true;
 qrScreen.innerHTML='<p class="eyebrow">PARTITA CREATA</p><h2 class="qr-heading">Un solo codice, una fazione per ciascuno</h2><p class="field-help">Fai scansionare questo QR a ogni partecipante. Ogni telefono riceverà una sola assegnazione personale.</p><div id="qr-code-image" class="qr-code"></div><p class="join-code-label">CODICE PARTITA</p><strong id="qr-game-code" class="join-code"></strong><p id="qr-game-url" class="field-help qr-url"></p><button id="qr-copy-link" class="button button-secondary">Copia link di accesso</button><button id="qr-new-game" class="text-button">Avvia un'altra partita</button>';
 setup.parentNode.insertBefore(qrScreen,setup.nextSibling);
