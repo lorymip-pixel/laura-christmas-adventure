@@ -59,4 +59,6 @@ La suite controlla sintassi e 500 distribuzioni randomizzate sui numeri 5, 10, 1
 
 ## Privacy e limiti
 
+La verifica automatica viene eseguita dal workflow **Faction app checks** su ogni Pull Request e push su `main`.
+
 Questa app è progettata per passarsi un unico dispositivo: non è un protocollo crittografico contro una persona che ispeziona DevTools o il codice sorgente. Non lasciare il telefono incustodito durante la partita. Su iOS Safari, per un'esperienza standalone, usa **Condividi → Aggiungi alla schermata Home**; una normale scheda Safari non può essere forzata in fullscreen dal sito.
