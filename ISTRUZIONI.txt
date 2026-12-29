@@ -1,0 +1,17 @@
+L'ULTIMO TESORO – aggiornamento carte fazione
+
+1. Apri la repository GitHub lorymip-pixel/laura-christmas-adventure.
+2. Estrai questo ZIP sul computer.
+3. Carica nella repository, nella cartella principale:
+   - index.html (sostituisce quello esistente)
+   - app.js (sostituisce quello esistente)
+   - la cartella assets con i due nuovi file .webp
+4. Se GitHub chiede conferma, conferma la sostituzione di index.html e app.js.
+   Non eliminare gli altri file già presenti nella repository.
+5. Salva/committa le modifiche direttamente su main.
+6. Attendi che GitHub Actions termini il deploy. Poi apri:
+   https://lorymip-pixel.github.io/laura-christmas-adventure/?v=cards-20261229
+
+Le immagini sono già collegate al codice:
+- Esploratori: assets/esploratore.webp (cornice blu)
+- Guardiani: assets/guardiano.webp (outline nera)

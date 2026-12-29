@@ -20,7 +20,6 @@
       <h1>L'ULTIMO <em>TESORO</em></h1>
       <p class="subtitle">Assegnazione segreta delle fazioni</p>
     </header>
-
     <section id="setup-screen" class="screen" aria-labelledby="setup-title">
       <div class="panel-heading"><span class="ornament">I</span><div><p class="eyebrow">PREPARAZIONE</p><h2 id="setup-title">La spedizione comincia</h2></div></div>
       <label class="field-label" for="player-count">Numero di partecipanti</label>
@@ -32,48 +31,23 @@
       <button id="start-button" class="button button-primary">Inizia assegnazione <span aria-hidden="true">→</span></button>
       <p class="privacy-note"><span aria-hidden="true">◈</span> Le fazioni restano solo in memoria su questo dispositivo. Nessun account, server o elenco pubblico.</p>
     </section>
-
     <section id="pass-screen" class="screen" hidden aria-labelledby="pass-title">
       <div class="progress-row"><span id="progress-label">PARTECIPANTE 1 DI 5</span><span class="progress-track"><span id="progress-bar"></span></span></div>
-      <div class="pass-card">
-        <div class="seal" aria-hidden="true">✦</div>
-        <p class="eyebrow">IL PROSSIMO ESPLORATORE</p>
-        <h2 id="pass-title">Giocatore 1</h2>
-        <p class="pass-instruction">Passa il telefono a<br><strong id="pass-name">Giocatore 1</strong></p>
-        <p class="pass-small">Assicurati che nessun altro possa vedere lo schermo.</p>
-        <button id="ready-button" class="button button-primary">Sono pronto <span aria-hidden="true">→</span></button>
-      </div>
+      <div class="pass-card"><div class="seal" aria-hidden="true">✦</div><p class="eyebrow">IL PROSSIMO ESPLORATORE</p><h2 id="pass-title">Giocatore 1</h2><p class="pass-instruction">Passa il telefono a<br><strong id="pass-name">Giocatore 1</strong></p><p class="pass-small">Assicurati che nessun altro possa vedere lo schermo.</p><button id="ready-button" class="button button-primary">Sono pronto <span aria-hidden="true">→</span></button></div>
       <button id="home-button" class="text-button">Torna all'inizio</button>
     </section>
-
     <section id="reveal-screen" class="screen reveal-screen" hidden aria-labelledby="reveal-title">
       <div class="reveal-top"><span id="reveal-counter">PARTECIPANTE 1 DI 5</span><span class="private-tag">◈ PRIVATO</span></div>
-      <p class="eyebrow">QUESTA È LA TUA FAZIONE</p>
-      <h2 id="reveal-title">La tua carta</h2>
-      <div id="faction-card" class="faction-card" aria-live="polite">
-        <div class="card-inner">
-          <div class="card-image-wrap"><img id="faction-image" alt="" hidden><div id="card-fallback" class="card-fallback"><span class="fallback-symbol">✦</span><span id="fallback-name"></span></div></div>
-          <div class="card-caption"><span>FAZIONE</span><strong id="faction-name"></strong></div>
-        </div>
-      </div>
-      <p class="secret-reminder">Memorizza la tua fazione. Non mostrarla agli altri.</p>
-      <button id="hide-button" class="button button-primary">Nascondi carta <span aria-hidden="true">◈</span></button>
+      <p class="eyebrow">QUESTA È LA TUA FAZIONE</p><h2 id="reveal-title">La tua carta</h2>
+      <div id="faction-card" class="faction-card" aria-live="polite"><div class="card-inner"><div class="card-image-wrap"><img id="faction-image" alt="" hidden><div id="card-fallback" class="card-fallback"><span class="fallback-symbol">✦</span><span id="fallback-name"></span></div></div><div class="card-caption"><span>FAZIONE</span><strong id="faction-name"></strong></div></div></div>
+      <p class="secret-reminder">Memorizza la tua fazione. Non mostrarla agli altri.</p><button id="hide-button" class="button button-primary">Nascondi carta <span aria-hidden="true">◈</span></button>
     </section>
-
     <section id="done-screen" class="screen done-screen" hidden aria-labelledby="done-title">
-      <div class="done-seal" aria-hidden="true">✦</div>
-      <p class="eyebrow">LA SPEDIZIONE È PRONTA</p>
-      <h2 id="done-title">Assegnazione completata</h2>
-      <p>Tutti i partecipanti hanno ricevuto segretamente la propria fazione.</p>
-      <p class="done-note">Le identità delle fazioni non verranno mostrate in questa schermata.</p>
-      <button id="restart-button" class="button button-primary">Nuova partita <span aria-hidden="true">↻</span></button>
+      <div class="done-seal" aria-hidden="true">✦</div><p class="eyebrow">LA SPEDIZIONE È PRONTA</p><h2 id="done-title">Assegnazione completata</h2><p>Tutti i partecipanti hanno ricevuto segretamente la propria fazione.</p><p class="done-note">Le identità delle fazioni non verranno mostrate in questa schermata.</p><button id="restart-button" class="button button-primary">Nuova partita <span aria-hidden="true">↻</span></button>
     </section>
-
     <footer class="app-footer"><span>✦</span> L'ULTIMO TESORO <span>✦</span><small>UN SEGRETO PER OGNI VIAGGIATORE</small></footer>
   </main>
-  <div id="confirm-dialog" class="dialog-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <div class="confirm-card"><span class="ornament">!</span><p class="eyebrow">ATTENZIONE</p><h2 id="confirm-title">Interrompere la spedizione?</h2><p id="confirm-message">La distribuzione corrente verrà cancellata.</p><div class="confirm-actions"><button id="confirm-cancel" class="button button-quiet">Annulla</button><button id="confirm-accept" class="button button-danger">Conferma</button></div></div>
-  </div>
-  <script src="./app.js?v=20261229-2"></script>
+  <div id="confirm-dialog" class="dialog-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div class="confirm-card"><span class="ornament">!</span><p class="eyebrow">ATTENZIONE</p><h2 id="confirm-title">Interrompere la spedizione?</h2><p id="confirm-message">La distribuzione corrente verrà cancellata.</p><div class="confirm-actions"><button id="confirm-cancel" class="button button-quiet">Annulla</button><button id="confirm-accept" class="button button-danger">Conferma</button></div></div></div>
+  <script src="./app.js?v=cards-20261229"></script>
 </body>
 </html>

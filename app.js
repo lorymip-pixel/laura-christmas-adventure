@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const screens = ['setup-screen','pass-screen','reveal-screen','done-screen'];
   const state = { players: [], index: 0, revealed: false, confirmAction: null };
-  const assets = { explorer: './assets/esploratore.png', guardian: './assets/guardiano.png' };
+  const assets = { explorer: './assets/esploratore.webp', guardian: './assets/guardiano.webp' };
 
   function guardianCount(total) {
     if (!Number.isInteger(total) || total < 2) throw new RangeError('Numero partecipanti non valido');
@@ -172,10 +172,7 @@
   $('confirm-dialog').addEventListener('click', e => { if (e.target === $('confirm-dialog')) closeConfirm(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('confirm-dialog').hidden) closeConfirm(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state.revealed) {
-      // Remove the secret immediately when the app is backgrounded or the tab is obscured.
-      hideCard();
-    }
+    if (document.hidden && state.revealed) hideCard();
   });
   window.addEventListener('pagehide', () => {
     state.players = [];
@@ -183,7 +180,6 @@
   });
   populateCounts();
 
-  // Pure helpers are exposed only when the explicit local test flag is present.
   if (new URLSearchParams(location.search).has('test')) {
     window.__ULTIMO_TESORO_TEST__ = Object.freeze({ guardianCount, createDistribution, shuffleSecure });
   }
