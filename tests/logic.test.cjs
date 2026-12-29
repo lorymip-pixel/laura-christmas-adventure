@@ -16,6 +16,8 @@ sandbox.globalThis = sandbox;
 vm.runInNewContext(source, sandbox);
 const api = sandbox.window.__ULTIMO_TESORO_TEST__;
 assert.ok(api, 'test helpers are exposed only with explicit test flag');
+assert.ok(source.includes('crypto.getRandomValues'), 'assignment must use the browser cryptographic random source');
+assert.ok(!source.includes('Math.random'), 'assignment must never use Math.random');
 assert.match(source, /crypto\\.getRandomValues/, 'assignment must use the browser cryptographic random source');
 assert.doesNotMatch(source, /Math\\.random/, 'assignment must never use Math.random');
 const expected = new Map([[5,1],[10,3],[15,4],[20,6],[25,7]]);
@@ -26,7 +28,8 @@ for (const [players, guards] of expected) {
     assert.equal(result.length, players);
     assert.equal(result.filter(p=>p.faction==='guardian').length, guards);
     assert.equal(result.filter(p=>p.faction==='explorer').length, players-guards);
-    assert.equal(new Set(result.map(p=>p.id)).size, players, 'every participant receives exactly one assignment');\n    assert.deepEqual(result.map(p=>p.id).sort((a,b)=>a-b), Array.from({length:players},(_,i)=>i), 'participant ids are complete and unique');
+    assert.equal(new Set(result.map(p=>p.id)).size, players, 'every participant receives exactly one assignment');
+    assert.deepEqual(result.map(p=>p.id).sort((a,b)=>a-b), Array.from({length:players},(_,i)=>i), 'participant ids are complete and unique');
     assert.ok(result.every(p=>p.faction==='guardian'||p.faction==='explorer'));
   }
 }
