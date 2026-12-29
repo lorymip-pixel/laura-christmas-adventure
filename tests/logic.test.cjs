@@ -18,8 +18,6 @@ const api = sandbox.window.__ULTIMO_TESORO_TEST__;
 assert.ok(api, 'test helpers are exposed only with explicit test flag');
 assert.ok(source.includes('crypto.getRandomValues'), 'assignment must use the browser cryptographic random source');
 assert.ok(!source.includes('Math.random'), 'assignment must never use Math.random');
-assert.match(source, /crypto\\.getRandomValues/, 'assignment must use the browser cryptographic random source');
-assert.doesNotMatch(source, /Math\\.random/, 'assignment must never use Math.random');
 const expected = new Map([[5,1],[10,3],[15,4],[20,6],[25,7]]);
 for (const [players, guards] of expected) {
   assert.equal(api.guardianCount(players), guards, `${players} players => ${guards} guardians`);
