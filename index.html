@@ -1,30 +1,79 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101a31"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Laura Adventure"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/app-icon.svg">
-<title>La consegna dei due regali · Laura</title>
-<link rel="stylesheet" href="style.css?v=20261227-3">
-<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/phaser@3.80.1/dist/phaser.min.js'"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#21170f">
+  <meta name="description" content="Assegnazione segreta delle fazioni per L'Ultimo Tesoro.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>L'Ultimo Tesoro · Fazioni segrete</title>
 </head>
 <body>
-<div class="rotate-notice" role="status" aria-live="polite"><div class="rotate-phone" aria-hidden="true">▯<span>↻</span></div><strong>Ruota il tuo iPhone</strong><p>Questa avventura si gioca in orizzontale.</p></div>
-<main class="wrap">
-  <header class="mast"><span>✦ POLAR EXPRESSIONS</span><span>UNA STORIA DI NATALE PER LAURA</span></header>
-  <section class="game-shell">
-    <div class="game-head"><div><small>AVVENTURA RPG · POLO NORD</small><h1>La consegna dei <i>due regali</i></h1></div><div class="date">24 DIC<br><b>NOTTE</b></div></div>
-    <div id="game-root">
-      <div id="phaser"></div>
-      <div class="location-hud" id="sceneName">Officina di Babbo Natale</div><div class="exit-hint" id="exitHint">USCITA ◀</div>
-      <div class="quest-hud"><b>✦ LA DOPPIA CONSEGNA</b><div id="questText">Parla con Babbo Natale</div></div>
-      <div class="top-actions"><button data-panel="inventory">ZAINO</button><button data-panel="journal">DIARIO</button><button data-panel="map">MAPPA</button></div>
-      <div id="dialogue" class="dialogue" hidden><div class="portrait" id="portrait">✦</div><div class="dialogue-body"><div class="speaker" id="speaker">Babbo Natale</div><p id="line"></p><div id="choices" class="choices"></div><button id="advance">CONTINUA ▸</button></div></div>
-      <div id="panel" class="panel" hidden><button id="panelClose" class="panel-close">×</button><small id="panelKicker">INVENTARIO</small><h2 id="panelTitle">Oggetti raccolti</h2><div id="panelContent"></div></div>
-      <div id="toast" class="toast" hidden></div>
-      <div class="mobile-controls"><div class="pad"><button data-move="up">▲</button><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div><button id="interact">A<br><small>AZIONE</small></button></div>
-      <div class="screen-foot"><span>FRECCE / WASD · SPAZIO PER INTERAGIRE</span><span>TOCCA I PERSONAGGI PER PARLARE</span></div>
-    </div>
-    <footer>FATTO CON MAGIA NATALIZIA, PER LAURA ♥</footer>
-  </section>
-</main>
-<script src="js/game.js"></script>
-</body></html>
+  <main class="app-shell">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <p class="eyebrow">IL DESTINO È NELLE TUE MANI</p>
+      <h1>L'ULTIMO <em>TESORO</em></h1>
+      <p class="subtitle">Assegnazione segreta delle fazioni</p>
+    </header>
+
+    <section id="setup-screen" class="screen" aria-labelledby="setup-title">
+      <div class="panel-heading"><span class="ornament">I</span><div><p class="eyebrow">PREPARAZIONE</p><h2 id="setup-title">La spedizione comincia</h2></div></div>
+      <label class="field-label" for="player-count">Numero di partecipanti</label>
+      <div class="select-wrap"><select id="player-count" name="player-count" aria-describedby="distribution-preview"></select><span aria-hidden="true">⌄</span></div>
+      <div id="distribution-preview" class="distribution-preview" aria-live="polite"></div>
+      <label class="field-label" for="player-names">Nomi dei partecipanti <span>(facoltativo)</span></label>
+      <textarea id="player-names" rows="5" maxlength="1000" placeholder="Un nome per riga&#10;Es.&#10;Alessandro&#10;Giulia&#10;Marco"></textarea>
+      <p class="field-help">Se lasci vuoto un nome, useremo “Giocatore 1”, “Giocatore 2” e così via.</p>
+      <button id="start-button" class="button button-primary">Inizia assegnazione <span aria-hidden="true">→</span></button>
+      <p class="privacy-note"><span aria-hidden="true">◈</span> Le fazioni restano solo in memoria su questo dispositivo. Nessun account, server o elenco pubblico.</p>
+    </section>
+
+    <section id="pass-screen" class="screen" hidden aria-labelledby="pass-title">
+      <div class="progress-row"><span id="progress-label">PARTECIPANTE 1 DI 5</span><span class="progress-track"><span id="progress-bar"></span></span></div>
+      <div class="pass-card">
+        <div class="seal" aria-hidden="true">✦</div>
+        <p class="eyebrow">IL PROSSIMO ESPLORATORE</p>
+        <h2 id="pass-title">Giocatore 1</h2>
+        <p class="pass-instruction">Passa il telefono a<br><strong id="pass-name">Giocatore 1</strong></p>
+        <p class="pass-small">Assicurati che nessun altro possa vedere lo schermo.</p>
+        <button id="ready-button" class="button button-primary">Sono pronto <span aria-hidden="true">→</span></button>
+      </div>
+      <button id="home-button" class="text-button">Torna all'inizio</button>
+    </section>
+
+    <section id="reveal-screen" class="screen reveal-screen" hidden aria-labelledby="reveal-title">
+      <div class="reveal-top"><span id="reveal-counter">PARTECIPANTE 1 DI 5</span><span class="private-tag">◈ PRIVATO</span></div>
+      <p class="eyebrow">QUESTA È LA TUA FAZIONE</p>
+      <h2 id="reveal-title">La tua carta</h2>
+      <div id="faction-card" class="faction-card" aria-live="polite">
+        <div class="card-inner">
+          <div class="card-image-wrap"><img id="faction-image" alt="" hidden><div id="card-fallback" class="card-fallback"><span class="fallback-symbol">✦</span><span id="fallback-name"></span></div></div>
+          <div class="card-caption"><span>FAZIONE</span><strong id="faction-name"></strong></div>
+        </div>
+      </div>
+      <p class="secret-reminder">Memorizza la tua fazione. Non mostrarla agli altri.</p>
+      <button id="hide-button" class="button button-primary">Nascondi carta <span aria-hidden="true">◈</span></button>
+    </section>
+
+    <section id="done-screen" class="screen done-screen" hidden aria-labelledby="done-title">
+      <div class="done-seal" aria-hidden="true">✦</div>
+      <p class="eyebrow">LA SPEDIZIONE È PRONTA</p>
+      <h2 id="done-title">Assegnazione completata</h2>
+      <p>Tutti i partecipanti hanno ricevuto segretamente la propria fazione.</p>
+      <p class="done-note">Le identità delle fazioni non verranno mostrate in questa schermata.</p>
+      <button id="restart-button" class="button button-primary">Nuova partita <span aria-hidden="true">↻</span></button>
+    </section>
+
+    <footer class="app-footer"><span>✦</span> L'ULTIMO TESORO <span>✦</span><small>UN SEGRETO PER OGNI VIAGGIATORE</small></footer>
+  </main>
+  <div id="confirm-dialog" class="dialog-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-card"><span class="ornament">!</span><p class="eyebrow">ATTENZIONE</p><h2 id="confirm-title">Interrompere la spedizione?</h2><p id="confirm-message">La distribuzione corrente verrà cancellata.</p><div class="confirm-actions"><button id="confirm-cancel" class="button button-quiet">Annulla</button><button id="confirm-accept" class="button button-danger">Conferma</button></div></div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

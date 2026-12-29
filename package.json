@@ -1,14 +1,10 @@
 {
-  "name": "laura-christmas-adventure",
+  "name": "ultimo-tesoro-factions",
   "private": true,
   "version": "1.0.0",
-  "description": "Browser smoke-test tooling for Laura Christmas Adventure",
+  "description": "Assegnazione segreta delle fazioni per L'Ultimo Tesoro",
   "scripts": {
-    "check:js": "node --check js/game.js && node --check tests/browser-smoke.cjs && node --check tests/game-regression.cjs",
-    "test:browser": "node tests/browser-smoke.cjs",
-    "test:regression": "node tests/game-regression.cjs"
-  },
-  "devDependencies": {
-    "playwright": "^1.57.0"
+    "check": "node --check app.js && node --check tests/logic.test.cjs",
+    "test": "npm run check && node tests/logic.test.cjs"
   }
 }

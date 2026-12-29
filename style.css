@@ -1,53 +1,85 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@500;700;800;900&display=swap');
-:root{--ink:#17243a;--cream:#f7edcf;--gold:#e7bd72;--red:#a9474a;--pine:#244a43}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#29465a,#101a2d 70%);color:var(--cream);font-family:Nunito,system-ui,sans-serif;padding:16px}.wrap{max-width:1040px;margin:auto}.mast{display:flex;justify-content:space-between;font:8px 'Press Start 2P';color:#b9c9bd;padding:5px 2px 14px;gap:12px}.game-shell{background:#e8ddbd;border:4px solid #aa8050;box-shadow:0 0 0 4px #47382f,0 20px 60px #0008;padding:clamp(10px,2.5vw,22px);color:var(--ink)}.game-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px 14px}.game-head small{font:7px 'Press Start 2P';color:#957048}.game-head h1{font:clamp(14px,3vw,23px)/1.5 'Press Start 2P';margin:7px 0 0;color:#244a43}.game-head h1 i{font-style:normal;color:var(--red)}.date{border:2px solid #b98c54;color:#a9474a;text-align:center;padding:8px;font:9px/1.8 'Press Start 2P';transform:rotate(3deg)}#game-root{position:relative;background:#152039;border:5px solid #35443c;box-shadow:inset 0 0 0 2px #9a875e;overflow:hidden;aspect-ratio:16/10;min-height:320px}#phaser{width:100%;height:100%;position:absolute;inset:0}#phaser canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}.quest-hud{position:absolute;top:10px;left:10px;max-width:220px;background:#17233bea;color:#fff0cd;border:2px solid #c59b5e;padding:9px 11px;box-shadow:2px 3px #0006;font-size:11px;pointer-events:none}.quest-hud b{display:block;font:8px 'Press Start 2P';color:#f3cb7c;margin-bottom:7px}.quest-hud div{line-height:1.35}.top-actions{position:absolute;right:10px;top:10px;display:flex;gap:5px}.top-actions button{background:#17233bea;color:#f8edcf;border:2px solid #c59b5e;padding:8px;font:7px 'Press Start 2P';box-shadow:2px 3px #0006}.dialogue{position:absolute;left:2.5%;right:2.5%;bottom:58px;min-height:112px;background:#f4e8c9;border:4px solid #47382f;box-shadow:0 0 0 2px #d4ad6a,5px 6px #0008;display:flex;gap:12px;padding:10px;color:#1c2940}.dialogue[hidden],.panel[hidden],.toast[hidden]{display:none}.portrait{width:76px;min-width:76px;min-height:78px;background:linear-gradient(145deg,#334b55,#17233b);border:3px solid #b78a50;display:grid;place-items:center;font-size:38px}.dialogue-body{flex:1;min-width:0}.speaker{font:9px 'Press Start 2P';color:#a34849;margin:2px 0 8px}.dialogue p{font-size:clamp(11px,1.5vw,14px);line-height:1.4;font-weight:800;margin:0 0 7px}.choices{display:flex;flex-wrap:wrap;gap:6px}.choices button{background:#e2d4b0;border:1px solid #9a8056;padding:6px 8px;color:#273d3b;font-weight:800;font-size:11px}.dialogue #advance{float:right;border:0;background:#a9474a;color:white;padding:7px 10px;font:7px 'Press Start 2P';margin-top:5px}.panel{position:absolute;inset:12% 18%;background:#f4e8c9;border:4px solid #47382f;box-shadow:0 0 0 2px #d4ad6a,5px 6px #0008;color:#1c2940;padding:20px;overflow:auto}.panel small{font:8px 'Press Start 2P';color:#a9474a}.panel h2{font:13px 'Press Start 2P';line-height:1.6;margin:10px 0}.panel-close{position:absolute;right:8px;top:4px;border:0;background:none;color:#a9474a;font-size:27px}.item-row{display:flex;gap:10px;border-top:1px solid #d2c19a;padding:9px 0;font-size:12px}.item-row b{display:block}.item-row p{margin:3px 0;color:#617064}.item-row button{margin-left:auto;align-self:center;border:1px solid #a48b61;background:#e6d9b8;padding:6px;font-weight:800}.toast{position:absolute;top:55px;left:50%;transform:translateX(-50%);background:#17233eeb;color:#fff0ce;border:2px solid #d6ad69;padding:8px 12px;font-size:12px;font-weight:900;white-space:nowrap;pointer-events:none}.mobile-controls{display:none;position:absolute;bottom:8px;left:12px;right:12px;justify-content:space-between;align-items:end;pointer-events:none}.mobile-controls button{pointer-events:auto}.pad{display:grid;grid-template:repeat(2,34px)/repeat(3,36px);gap:3px}.pad button{background:#17233dcc;border:1px solid #d4ad6a;color:#fff0cd;border-radius:5px;font-weight:900;touch-action:none}.pad button[data-move=up]{grid-area:1/2}.pad button[data-move=left]{grid-area:2/1}.pad button[data-move=down]{grid-area:2/2}.pad button[data-move=right]{grid-area:2/3}#interact{width:56px;height:56px;border-radius:50%;background:#a9474a;border:2px solid #f1d69b;color:white;font:18px 'Press Start 2P';box-shadow:0 3px #642d34;line-height:1.2}#interact small{font:6px 'Press Start 2P'}.screen-foot{position:absolute;bottom:5px;left:8px;right:8px;display:flex;justify-content:space-between;color:#fff1d2;font:6px 'Press Start 2P';text-shadow:1px 2px #17233b;pointer-events:none}footer{text-align:center;color:#816b4c;font:7px 'Press Start 2P';padding-top:14px;line-height:2}@media(max-width:650px){body{padding:8px 6px}.mast{font-size:6px}.game-head h1{font-size:14px}.game-head small{font-size:6px}#game-root{min-height:0}.quest-hud{top:5px;left:5px;padding:6px 7px;max-width:155px;font-size:9px}.quest-hud b{font-size:6px}.top-actions{top:5px;right:5px;gap:3px}.top-actions button{font-size:6px;padding:6px 5px}.mobile-controls{display:flex}.screen-foot{display:none}.dialogue{bottom:76px;left:2%;right:2%;padding:7px;gap:7px;min-height:92px}.portrait{width:54px;min-width:54px;min-height:58px;font-size:28px}.speaker{font-size:7px;margin-bottom:5px}.dialogue p{font-size:11px}.choices button{font-size:10px}.panel{inset:15% 5%;padding:15px}.toast{top:45px;font-size:10px;max-width:90%;white-space:normal;text-align:center}}
-
-.location-hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#17233bea;color:#fff0cd;border:2px solid #c59b5e;padding:7px 10px;font:7px 'Press Start 2P';box-shadow:2px 3px #0006;pointer-events:none;white-space:nowrap}@media(max-width:650px){.location-hud{top:52px;font-size:6px;padding:5px 7px}}
-
-
-/* iPhone: guide the player to rotate, then use the whole landscape viewport. */
-.rotate-notice{display:none}
-@media (orientation:portrait) and (max-width:1024px){
-  html,body{overflow:hidden!important;min-height:100%!important;height:100%!important}
-  .rotate-notice{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147483647!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#101a2d;color:#f7edcf}
-  .rotate-notice strong{font:12px 'Press Start 2P';line-height:1.8;color:#f3cb7c}
-  .rotate-notice p{margin:0;font-size:15px}
-  .rotate-phone{position:relative;font-size:64px;line-height:1;color:#f7edcf;transform:rotate(90deg);margin:8px 0 18px}
-  .rotate-phone span{position:absolute;font:26px sans-serif;right:-25px;top:-8px;color:#e7bd72}
-}
-@media (orientation:landscape) and (max-height:650px) and (max-width:1100px){
-  html,body{width:100%;height:100%;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#101a2d;overscroll-behavior:none}
-  .wrap,.game-shell{width:100%;max-width:none;height:100%;height:100dvh;margin:0;padding:0;border:0;box-shadow:none;background:#101a2d}
-  .mast,.game-head,.game-shell>footer{display:none}
-  #game-root{position:absolute;inset:0;width:100%;height:100%;height:100dvh;min-height:0;aspect-ratio:auto;border:0;box-shadow:none;overflow:hidden}
-  #phaser{width:100%;height:100%}
-  #phaser canvas{width:100%!important;height:100%!important;object-fit:fill}
-  .quest-hud{top:max(7px,env(safe-area-inset-top));left:max(7px,env(safe-area-inset-left));max-width:clamp(145px,24vw,220px);padding:6px 8px;font-size:10px}
-  .top-actions{top:max(7px,env(safe-area-inset-top));right:max(7px,env(safe-area-inset-right));gap:4px}
-  .top-actions button{padding:7px 8px}
-  .location-hud{top:max(7px,env(safe-area-inset-top));font-size:7px}
-  .mobile-controls{display:flex;bottom:max(8px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
-  .dialogue{bottom:max(76px,calc(env(safe-area-inset-bottom) + 68px));left:18%;right:18%;min-height:88px;padding:7px 10px}
-  .portrait{width:56px;min-width:56px;min-height:58px;font-size:28px}
-  .dialogue p{font-size:12px}
-  .panel{inset:8% 18%;padding:14px}
-  .toast{top:48px;max-width:70%;white-space:normal;text-align:center}
-}
-
-/* Visible, forgiving workshop exit and robust iPhone viewport sizing. */
-.exit-hint{position:absolute;left:7px;top:72%;z-index:5;padding:6px 8px;background:#17233ee8;border:2px solid #e7bd72;color:#fff0cd;font:7px 'Press Start 2P';pointer-events:none;text-shadow:1px 1px #000}
-@media (orientation:landscape) and (max-height:650px) and (max-width:1100px){
-  .exit-hint{left:max(8px,env(safe-area-inset-left));top:70%;font-size:7px}
-}
-
-
-/* Touch controls must never trigger iOS text selection/copy callouts. Keep them visually quiet. */
-#game-root,#game-root *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#game-root{touch-action:pan-x pan-y;overscroll-behavior:none}
-#game-root button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mobile-controls{opacity:.62;transition:opacity .15s ease;gap:12px}
-.mobile-controls:active,.mobile-controls:focus-within{opacity:1}
-.pad{grid-template:repeat(2,29px)/repeat(3,29px);gap:3px}
-.pad button{width:29px;height:29px;padding:0;background:#17233d99;border:1px solid #d4ad6a99;color:#fff0cddd;font-size:12px;box-shadow:0 1px 2px #0005}
-#interact{width:48px;height:48px;font-size:15px;box-shadow:0 2px #642d34}
-#interact small{font-size:5px}
-@media (orientation:landscape) and (max-height:650px) and (max-width:1100px){.mobile-controls{bottom:max(7px,env(safe-area-inset-bottom))}.pad{grid-template:repeat(2,29px)/repeat(3,29px)}#interact{width:48px;height:48px}}
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark;--ink:#21170f;--ink2:#302116;--paper:#ead9b5;--paper2:#f4e8ce;--gold:#c69a50;--gold2:#e1c17d;--muted:#b9a98b;--line:#755a36;--red:#8e3d2c;font-family:'DM Sans',system-ui,sans-serif;background:var(--ink);color:var(--paper2)}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--ink)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% -10%,#5a3d23 0%,#302116 36%,#1d150f 76%);padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,select,textarea{font:inherit}
+button{touch-action:manipulation}
+[hidden]{display:none!important}
+.app-shell{width:min(100%,520px);margin:0 auto;min-height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.brand{text-align:center;padding:12px 0 24px}
+.brand-mark{width:42px;height:42px;margin:0 auto 10px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:20px;box-shadow:0 0 0 5px #c69a5012}
+.eyebrow{font-size:9px;letter-spacing:.22em;font-weight:700;color:var(--gold2);margin:0 0 9px}
+.brand h1{font:700 clamp(29px,8vw,42px)/.95 'Cormorant Garamond',Georgia,serif;letter-spacing:.055em;margin:0;color:var(--paper2)}
+.brand h1 em{font-style:normal;color:var(--gold2)}
+.subtitle{font:500 13px 'Cormorant Garamond',Georgia,serif;letter-spacing:.09em;color:var(--muted);margin:10px 0 0}
+.screen{background:linear-gradient(145deg,#39291b,#2c1f15);border:1px solid #9a7646;border-radius:4px;padding:22px 20px;box-shadow:0 18px 50px #0005,inset 0 0 0 4px #d4b7790b;position:relative;overflow:hidden}
+.screen:before{content:"";position:absolute;inset:7px;border:1px solid #d2ad6c25;pointer-events:none}
+.panel-heading{display:flex;align-items:center;gap:12px;margin-bottom:23px}
+.ornament{width:34px;height:34px;border:1px solid var(--gold);color:var(--gold2);display:grid;place-items:center;font:600 19px 'Cormorant Garamond',serif;flex:none}
+.panel-heading h2,.pass-card h2,.reveal-screen h2,.done-screen h2,.confirm-card h2{font:600 26px/1.05 'Cormorant Garamond',Georgia,serif;color:var(--paper2);margin:0}
+.panel-heading .eyebrow{margin-bottom:4px}
+.field-label{display:block;color:var(--paper);font-size:12px;font-weight:700;margin:18px 0 8px}
+.field-label span{color:var(--muted);font-weight:400}
+.select-wrap{position:relative}
+select,textarea{width:100%;border:1px solid #8e7047;border-radius:2px;background:#21170f;color:var(--paper2);padding:13px 14px;outline:none}
+select{appearance:none;font-weight:600}
+.select-wrap>span{position:absolute;right:15px;top:8px;color:var(--gold2);font-size:22px;pointer-events:none}
+select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+textarea{resize:vertical;min-height:104px;line-height:1.55;font-size:14px}
+textarea::placeholder{color:#8f8067}
+.distribution-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.count-chip{border:1px solid #8b6a3d;background:#21170f;padding:9px 10px;display:flex;align-items:center;gap:8px;color:var(--paper);font-size:11px}
+.count-chip b{margin-left:auto;color:var(--gold2);font-size:15px}
+.chip-dot{width:8px;height:8px;border-radius:50%;background:#c59b55;box-shadow:0 0 9px #c59b5570}
+.chip-dot.guard{background:#a9aaa0;box-shadow:0 0 9px #aaa9a070}
+.field-help{font-size:10px;color:var(--muted);line-height:1.5;margin:7px 0 19px}
+.button{min-height:52px;border:0;border-radius:2px;padding:13px 17px;font-weight:700;font-size:13px;letter-spacing:.025em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.button-primary{color:#24180d;background:linear-gradient(110deg,#c2944b,#e2c47e 52%,#b9873f);box-shadow:0 4px 0 #75522a,0 8px 18px #0003}
+.button-primary:active{transform:translateY(2px);box-shadow:0 2px 0 #75522a}
+.button-quiet{background:#4b3828;color:var(--paper)}
+.button-danger{background:#873f2e;color:#fff1dc}
+.privacy-note{display:flex;gap:8px;align-items:flex-start;color:#b8a88a;font-size:10px;line-height:1.5;margin:17px 0 0}
+.privacy-note span{color:var(--gold2);font-size:14px}
+.app-footer{text-align:center;margin:auto 0 0;padding:24px 0 8px;color:#a78c60;font:600 9px 'Cormorant Garamond',serif;letter-spacing:.2em}
+.app-footer small{display:block;color:#796b55;font:8px 'DM Sans',sans-serif;letter-spacing:.17em;margin-top:5px}
+.progress-row{display:flex;align-items:center;gap:12px;font-size:9px;letter-spacing:.12em;color:var(--gold2);margin-bottom:18px}
+.progress-track{height:3px;flex:1;background:#5a432d}
+.progress-track span{height:100%;width:0;display:block;background:var(--gold2);transition:width .25s ease}
+.pass-card{text-align:center;border:1px solid #8d6a3e;padding:30px 16px 22px;background:radial-gradient(ellipse at 50% 0,#65472755,transparent 65%),#21170f;position:relative}
+.seal,.done-seal{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:23px;margin:0 auto 20px;box-shadow:0 0 0 5px #c69a5010}
+.pass-card h2{font-size:34px;margin-bottom:22px}
+.pass-instruction{font:500 18px/1.5 'Cormorant Garamond',Georgia,serif;color:#d4c3a2;margin:0 0 13px}
+.pass-instruction strong{color:var(--gold2);font-weight:700}
+.pass-small{font-size:10px;color:#a99a7d;margin:0 auto 25px;max-width:230px;line-height:1.5}
+.text-button{display:block;margin:19px auto 0;border:0;background:transparent;color:#b7a17b;text-decoration:underline;text-underline-offset:4px;font-size:11px;padding:10px}
+.reveal-screen{text-align:center}
+.reveal-top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.1em;color:var(--gold2);margin-bottom:20px}
+.private-tag{border:1px solid #8c6b41;padding:5px 7px;color:#d9bd82}
+.reveal-screen h2{margin-bottom:17px}
+.faction-card{width:min(100%,330px);margin:0 auto 17px;aspect-ratio:2/3;border:5px solid #b68b4e;background:#21170f;box-shadow:0 8px 25px #0007;padding:5px;animation:card-in .28s ease-out}
+.card-inner{height:100%;border:1px solid #d4b779;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(160deg,#e9d8b4,#b99a69);color:#281b10}
+.card-image-wrap{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}
+.card-image-wrap img{width:100%;height:100%;object-fit:contain;display:block}
+.card-fallback{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#2c1c10;background:radial-gradient(circle,#f3e7c9,#c4a878)}
+.fallback-symbol{font:50px 'Cormorant Garamond',serif;color:#87612e}
+#fallback-name{font:700 23px 'Cormorant Garamond',serif;letter-spacing:.07em;text-transform:uppercase}
+.card-caption{padding:10px 8px 12px;border-top:2px solid #76552d;display:flex;flex-direction:column;gap:3px;background:#e6d3ac}
+.card-caption span{font-size:8px;letter-spacing:.2em;color:#6b512f}
+.card-caption strong{font:700 21px 'Cormorant Garamond',serif;letter-spacing:.06em}
+.secret-reminder{font-size:11px;color:#c3b28f;margin:0 0 18px}
+@keyframes card-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.done-screen{text-align:center;padding-top:34px;padding-bottom:34px}
+.done-seal{width:60px;height:60px;font-size:29px}
+.done-screen h2{font-size:34px;margin:0 auto 12px;max-width:280px}
+.done-screen>p:not(.eyebrow){font-size:12px;color:#c5b495;line-height:1.6}
+.done-note{border-top:1px solid #725738;border-bottom:1px solid #725738;padding:13px;margin:18px 0 22px!important;font-size:11px!important}
+.dialog-backdrop{position:fixed;inset:0;z-index:20;background:#100b08d9;display:grid;place-items:center;padding:20px}
+.confirm-card{width:min(100%,370px);padding:25px;background:#352518;border:1px solid var(--gold);box-shadow:0 20px 70px #000b;text-align:center}
+.confirm-card .ornament{margin:0 auto 13px}
+.confirm-card h2{margin:0 0 10px}
+.confirm-card>p:not(.eyebrow){color:#c8b99a;font-size:12px;line-height:1.5}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+@media(min-width:600px){body{padding-top:30px}.brand{padding-bottom:28px}.screen{padding:27px 28px}.faction-card{width:min(100%,360px)}}
+@media(max-height:700px){.brand{padding-top:2px;padding-bottom:14px}.brand-mark{width:34px;height:34px;margin-bottom:7px}.screen{padding:17px 16px}.faction-card{width:min(100%,260px)}.pass-card{padding:18px 12px}.pass-card h2{margin-bottom:12px}.pass-small{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

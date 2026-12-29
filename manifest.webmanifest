@@ -1,11 +1,13 @@
 {
-  "name":"La consegna dei due regali",
-  "short_name":"Laura Adventure",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "orientation":"landscape",
-  "background_color":"#101a2d",
-  "theme_color":"#101a2d",
-  "icons":[{"src":"assets/app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+  "name": "L'Ultimo Tesoro — Fazioni segrete",
+  "short_name": "Ultimo Tesoro",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#21170f",
+  "theme_color": "#21170f",
+  "icons": [
+    { "src": "./assets/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }
