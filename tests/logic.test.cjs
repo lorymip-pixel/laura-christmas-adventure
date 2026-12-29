@@ -2,6 +2,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../app.js'), 'utf8');
+const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+const selectMarkup = html.match(/<select id="player-count"[\s\S]*?<\/select>/)?.[0] || '';
+const optionValues = [...selectMarkup.matchAll(/<option value="(\d+)"/g)].map(match => Number(match[1]));
+assert.deepEqual(optionValues, Array.from({length:21}, (_,i)=>i+5), 'HTML ships all participant options before JavaScript runs');
 const sandbox = {
   document: { getElementById: () => ({ addEventListener(){}, append(){}, replaceChildren(){}, style:{}, classList:{}, focus(){}, removeAttribute(){}, set hidden(v){}, get hidden(){return true}, value:'25', options:[], textContent:'', disabled:false }), createElement: () => ({append(){},className:'',style:{}}), addEventListener(){} },
   window: { scrollTo(){}, addEventListener(){} },
