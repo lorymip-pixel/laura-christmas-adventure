@@ -162,7 +162,9 @@
   $('start-button').addEventListener('click', begin);
   $('ready-button').addEventListener('click', reveal);
   $('hide-button').addEventListener('click', hideCard);
-  $('home-button').addEventListener('click', () => askConfirm('La distribuzione corrente verrà cancellata. Vuoi tornare alla schermata iniziale?', resetToSetup));
+  const goHome = () => askConfirm('La distribuzione corrente verrà cancellata. Vuoi tornare alla schermata iniziale?', resetToSetup);
+  $('home-button').addEventListener('click', goHome);
+  $('home-button-reveal').addEventListener('click', goHome);
   $('restart-button').addEventListener('click', () => askConfirm('La partita è terminata. Vuoi generare una nuova distribuzione casuale?', resetToSetup));
   $('confirm-cancel').addEventListener('click', closeConfirm);
   $('confirm-accept').addEventListener('click', () => { const action = state.confirmAction; closeConfirm(); action?.(); });
