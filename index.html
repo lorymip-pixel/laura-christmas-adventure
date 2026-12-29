@@ -66,7 +66,7 @@
   <div id="confirm-dialog" class="dialog-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div class="confirm-card"><span class="ornament">!</span><p class="eyebrow">ATTENZIONE</p><h2 id="confirm-title">Interrompere la spedizione?</h2><p id="confirm-message">La distribuzione corrente verrà cancellata.</p><div class="confirm-actions"><button id="confirm-cancel" class="button button-quiet">Annulla</button><button id="confirm-accept" class="button button-danger">Conferma</button></div></div></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="./app.js?v=supabase-qr-20261229b" defer></script>
-  <script>document.addEventListener('DOMContentLoaded',()=>{(() => {
+  <script>(() => {
 'use strict';
 const URL_BASE='https://vtqnnuxcufdvqzwmgfct.supabase.co';
 const KEY='sb_publishable_rT5p8__FUpQalpPrkLArpw_q9b1_PUk';
@@ -95,7 +95,6 @@ $('qr-new-game').addEventListener('click',()=>{history.replaceState(null,'',loca
 const code=new URLSearchParams(location.search).get('join');
 if(code){show('qr-join-screen');}
 $('qr-join-button').addEventListener('click',async()=>{const button=$('qr-join-button');button.disabled=true;button.textContent='Assegnazione…';$('qr-join-error').hidden=true;try{const normalized=code?.trim().toUpperCase();if(!normalized)throw new Error('Codice partita mancante.');const key='ultimo-tesoro-token-'+normalized;let token=localStorage.getItem(key);if(!token){token=uuid();localStorage.setItem(key,token);}const assignment=await rpc('lt_join_game',{p_join_code:normalized,p_player_token:token});if(!['explorer','guardian'].includes(assignment?.faction))throw new Error('Assegnazione non valida.');const guardian=assignment.faction==='guardian',name=guardian?'Guardiano':'Esploratore',img=$('qr-role-image');$('qr-role-name').textContent=name;$('qr-role-fallback-name').textContent=name;$('qr-role-fallback').hidden=false;img.hidden=true;img.onload=()=>{img.hidden=false;$('qr-role-fallback').hidden=true};img.onerror=()=>{img.hidden=true;$('qr-role-fallback').hidden=false};img.src=guardian?'./assets/guardiano.webp':'./assets/esploratore.webp';show('qr-role-screen');}catch(e){error('qr-join-error',e.message||'Impossibile entrare nella partita.')}finally{button.disabled=false;button.textContent='Scopri la mia fazione →';}});
-})();
-});</script>
+})();</script>
 </body>
 </html>
