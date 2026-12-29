@@ -1,34 +1,62 @@
-# La consegna dei due regali — A Laura Adventure
+# L'Ultimo Tesoro — Assegnazione segreta delle fazioni
 
-RPG natalizio top-down realizzato con Phaser 3, HTML, CSS e JavaScript, pensato per GitHub Pages.
+Web app mobile-first per distribuire in modo casuale e segreto le fazioni durante una partita dal vivo. Funziona su GitHub Pages senza backend, account o database.
+
+## Regole di distribuzione
+
+A 25 partecipanti vengono assegnati 18 Esploratori e 7 Guardiani. Per gli altri numeri (5–24) i Guardiani sono calcolati proporzionalmente con arrotondamento all'intero più vicino, garantendo almeno un membro per fazione.
+
+| Partecipanti | Esploratori | Guardiani |
+|---:|---:|---:|
+| 5 | 4 | 1 |
+| 10 | 7 | 3 |
+| 15 | 11 | 4 |
+| 20 | 14 | 6 |
+| 25 | 18 | 7 |
+
+La distribuzione usa `crypto.getRandomValues` con Fisher–Yates e rejection sampling per evitare bias modulo. Se il generatore casuale sicuro non è disponibile, l'app interrompe l'assegnazione invece di ricorrere a un generatore prevedibile.
+
+## Uso
+
+1. Apri la pagina su smartphone.
+2. Scegli da 5 a 25 partecipanti.
+3. Inserisci facoltativamente un nome per riga; i nomi mancanti vengono generati automaticamente.
+4. Controlla il riepilogo numerico delle due fazioni e premi **Inizia assegnazione**.
+5. Ogni giocatore prende il telefono solo quando compare il proprio nome, preme **Sono pronto**, memorizza la carta e preme **Nascondi carta**.
+6. La schermata successiva è neutra; nessun riepilogo pubblico delle fazioni viene mostrato.
+
+La distribuzione è mantenuta esclusivamente in memoria JavaScript e non viene scritta in URL, localStorage, sessionStorage o console. Se la pagina viene ricaricata, la partita viene persa e va ricominciata. Quando la pagina passa in background, l'app nasconde e scarta la carta corrente.
+
+## Carte originali
+
+Inserire i due file originali senza modificarli in:
+- `assets/esploratore.png`
+- `assets/guardiano.png`
+
+I file delle carte non erano presenti tra gli allegati disponibili durante la preparazione di questo commit; fino al loro inserimento, l'app mostra un fallback tipografico coerente con il tema pergamena. Non sono state create immagini sostitutive spacciandole per originali.
 
 ## Pubblicazione su GitHub Pages
-1. Crea una repository GitHub (ad esempio `laura-christmas-adventure`).
-2. Carica tutti i file e le cartelle di questo progetto nella root della repository.
-3. Apri **Settings → Pages**.
-4. In **Build and deployment**, seleziona **Deploy from a branch**.
-5. Seleziona `main` e `/ (root)`, poi salva.
-6. Condividi l'indirizzo `https://TUO-USERNAME.github.io/laura-christmas-adventure/`.
 
-## Comandi
-- Desktop: frecce o WASD per muoversi; Spazio o Z per interagire.
-- Smartphone: frecce direzionali e pulsante AZIONE.
-- ZAINO: seleziona gli oggetti da utilizzare.
-- DIARIO: consulta gli indizi raccolti.
-- MAPPA: consulta le ambientazioni.
+Il workflow `.github/workflows/pages.yml` pubblica automaticamente la root della repository su GitHub Pages quando viene aggiornato `main`.
 
-## Requisiti runtime
-Phaser 3.80.1 viene caricato da jsDelivr con fallback su unpkg; è necessaria una connessione Internet al primo caricamento.
+1. Apri **Settings → Pages** nella repository.
+2. In **Build and deployment**, seleziona **GitHub Actions**.
+3. Unisci la PR del nuovo progetto in `main`.
+4. Attendi il workflow **Deploy to GitHub Pages**.
+5. Apri: https://lorymip-pixel.github.io/laura-christmas-adventure/
 
-## QA
-I controlli automatici sono in `tests/`:
-- `python tests/assets_check.py`
-- `python tests/workshop_geometry.py`
-- `node --check js/game.js`
-- `node tests/playtest.cjs`
+I percorsi degli asset sono relativi alla root della repository e funzionano anche sotto il sottopercorso GitHub Pages.
 
-Il rapporto QA è in `PLAYTEST_REPORT.md`. I test logici usano uno stub Phaser e non sostituiscono il playtest reale su browser e smartphone.
+## Test
 
+Richiede Node.js 20 o superiore. Non servono dipendenze esterne.
 
-## Installazione su iPhone
-Per avviare l'avventura senza la barra degli indirizzi di Safari: apri il sito in Safari, tocca Condividi → Aggiungi alla schermata Home, quindi avvia il gioco dalla nuova icona. Ruota il dispositivo in orizzontale. Safari non permette a una normale scheda web di nascondere la propria interfaccia o bloccare autonomamente la rotazione.
+```bash
+npm test
+```
+
+La suite controlla sintassi e 500 distribuzioni randomizzate sui numeri 5, 10, 15, 20 e 25, verificando conteggi, validità delle fazioni e unicità dei partecipanti.
+
+## Privacy e limiti
+
+Questa app è progettata per passarsi un unico dispositivo: non è un protocollo crittografico contro una persona che ispeziona DevTools o il codice sorgente. Non lasciare il telefono incustodito durante la partita. Su iOS Safari, per un'esperienza standalone, usa **Condividi → Aggiungi alla schermata Home**; una normale scheda Safari non può essere forzata in fullscreen dal sito.
