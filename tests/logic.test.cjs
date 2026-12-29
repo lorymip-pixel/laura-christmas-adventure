@@ -24,7 +24,7 @@ for (const [players, guards] of expected) {
     assert.equal(result.length, players);
     assert.equal(result.filter(p=>p.faction==='guardian').length, guards);
     assert.equal(result.filter(p=>p.faction==='explorer').length, players-guards);
-    assert.equal(new Set(result.map(p=>p.name)).size, players, 'every player appears exactly once');
+    assert.equal(new Set(result.map(p=>p.id)).size, players, 'every participant receives exactly one assignment');\n    assert.deepEqual(result.map(p=>p.id).sort((a,b)=>a-b), Array.from({length:players},(_,i)=>i), 'participant ids are complete and unique');
     assert.ok(result.every(p=>p.faction==='guardian'||p.faction==='explorer'));
   }
 }
