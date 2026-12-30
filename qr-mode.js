@@ -1,3 +1,5 @@
+window.ltQrModuleLoaded = true;
+window.addEventListener('error', event => { window.ltQrModuleError = event.message || 'Errore JavaScript nel modulo QR'; });
 (() => {
 'use strict';
 const URL_BASE='https://vtqnnuxcufdvqzwmgfct.supabase.co';
