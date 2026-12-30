@@ -37,7 +37,7 @@
         </div>
         <p class="field-help">Con il QR ogni partecipante usa il proprio telefono. Il bilanciamento delle fazioni è mantenuto da Supabase.</p>
         <div id="qr-organizer-panel" hidden>
-          <button type="button" id="qr-create-game" class="button button-primary" onclick="if(window.ltCreateQrGame){window.ltCreateQrGame()}else{document.getElementById('qr-setup-error').hidden=false;document.getElementById('qr-setup-error').textContent='Modulo QR non caricato. Ricarica la pagina.'}">Crea partita e genera QR →</button>
+          <button type="button" id="qr-create-game" class="button button-primary" onclick="if(window.ltCreateQrGame){window.ltCreateQrGame()}else{document.getElementById('qr-setup-error').hidden=false;document.getElementById('qr-setup-error').textContent=window.ltQrModuleError||(!window.ltQrModuleLoaded?'File QR non eseguito: controlla caricamento script/cache.':'Modulo QR avviato ma inizializzazione incompleta.')}">Crea partita e genera QR →</button>
           <p class="field-help">La nuova partita sostituisce quella precedente e ne elimina le assegnazioni.</p>
           <p id="qr-setup-error" class="error-message" hidden></p>
         </div>
@@ -64,6 +64,6 @@
   <div id="confirm-dialog" class="dialog-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div class="confirm-card"><span class="ornament">!</span><p class="eyebrow">ATTENZIONE</p><h2 id="confirm-title">Interrompere la spedizione?</h2><p id="confirm-message">La distribuzione corrente verrà cancellata.</p><div class="confirm-actions"><button id="confirm-cancel" class="button button-quiet">Annulla</button><button id="confirm-accept" class="button button-danger">Conferma</button></div></div></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="./app.js?v=supabase-qr-20261229b" defer></script>
-  <script src="./qr-mode.js?v=20261230-4" defer></script>
+  <script src="./qr-mode.js?v=20261230-5" defer></script>
 </body>
 </html>
