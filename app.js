@@ -66,7 +66,8 @@
   }
   function getNames() {
     const total = Number($('player-count').value);
-    const entered = $('player-names').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const namesField = $('player-names');
+    const entered = namesField ? namesField.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean) : [];
     return Array.from({ length: total }, (_, i) => entered[i] || `Giocatore ${i + 1}`);
   }
   function updateProgress() {
