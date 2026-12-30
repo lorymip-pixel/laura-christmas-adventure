@@ -37,7 +37,7 @@
         </div>
         <p class="field-help">Con il QR ogni partecipante usa il proprio telefono. Il bilanciamento delle fazioni è mantenuto da Supabase.</p>
         <div id="qr-organizer-panel" hidden>
-          <button type="button" id="qr-create-game" class="button button-primary">Crea partita e genera QR →</button>
+          <button type="button" id="qr-create-game" class="button button-primary" onclick="if(window.ltCreateQrGame){window.ltCreateQrGame()}else{document.getElementById('qr-setup-error').hidden=false;document.getElementById('qr-setup-error').textContent='Modulo QR non caricato. Ricarica la pagina.'}">Crea partita e genera QR →</button>
           <p class="field-help">La nuova partita sostituisce quella precedente e ne elimina le assegnazioni.</p>
           <p id="qr-setup-error" class="error-message" hidden></p>
         </div>
